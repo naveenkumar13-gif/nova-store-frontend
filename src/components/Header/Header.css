@@ -1,0 +1,106 @@
+.nova-header {
+  background-color: var(--nova-blue-900);
+  color: var(--nova-white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.nova-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--nova-white);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+}
+
+.nova-brand:hover,
+.nova-brand:focus-visible {
+  color: var(--nova-white);
+}
+
+.nova-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--nova-radius-sm);
+  background-color: var(--nova-blue-500);
+  color: var(--nova-white);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.nova-nav-link {
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--nova-radius-sm);
+  text-decoration: none;
+  transition: background-color var(--nova-transition), color var(--nova-transition);
+}
+
+.nova-nav-link:hover,
+.nova-nav-link.active {
+  color: var(--nova-white);
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.nova-search-form {
+  max-width: 340px;
+  width: 100%;
+}
+
+.nova-search-input {
+  background-color: var(--nova-white);
+  border: 1px solid transparent;
+  color: var(--nova-text-primary);
+}
+
+.nova-search-btn {
+  background-color: var(--nova-blue-500);
+  border-color: var(--nova-blue-500);
+  color: var(--nova-white);
+  font-weight: 600;
+}
+
+.nova-search-btn:hover {
+  background-color: var(--nova-blue-600);
+  border-color: var(--nova-blue-600);
+  color: var(--nova-white);
+}
+
+.nova-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--nova-white);
+  color: var(--nova-blue-900);
+  font-weight: 600;
+  border: 1px solid var(--nova-white);
+  border-radius: var(--nova-radius-sm);
+  padding: 0.4375rem 0.875rem;
+  text-decoration: none;
+  transition: background-color var(--nova-transition), color var(--nova-transition);
+}
+
+.nova-cart-btn:hover {
+  background-color: var(--nova-blue-100);
+  color: var(--nova-blue-900);
+}
+
+.nova-cart-badge {
+  background-color: var(--nova-blue-600);
+  color: var(--nova-white);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.125rem 0.45rem;
+  border-radius: 999px;
+}
+
+.nova-toggler {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: var(--nova-white);
+}

@@ -1,0 +1,28 @@
+.nova-footer {
+  background-color: var(--nova-blue-900);
+  color: rgba(255, 255, 255, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.nova-footer-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--nova-radius-sm);
+  background-color: var(--nova-blue-500);
+  color: var(--nova-white);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.nova-footer-link {
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+}
+
+.nova-footer-link:hover {
+  color: var(--nova-white);
+  text-decoration: underline;
+}

@@ -1,0 +1,53 @@
+.nova-detail-card {
+  background-color: var(--nova-white);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-lg);
+  box-shadow: var(--nova-shadow-sm);
+}
+
+.nova-detail-main-media {
+  aspect-ratio: 4 / 3;
+  background-color: var(--nova-blue-50);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.nova-detail-main-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nova-detail-thumb-btn {
+  width: 68px;
+  height: 68px;
+  padding: 0.25rem;
+  background-color: var(--nova-blue-50);
+  border: 2px solid var(--nova-border);
+  border-radius: var(--nova-radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--nova-transition);
+}
+
+.nova-detail-thumb-btn.active,
+.nova-detail-thumb-btn:hover {
+  border-color: var(--nova-blue-600);
+}
+
+.nova-detail-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nova-detail-price {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--nova-blue-800);
+}

@@ -1,0 +1,20 @@
+.nova-catalog-controls {
+  background-color: var(--nova-white);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--nova-shadow-sm);
+}
+
+.nova-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  background-color: var(--nova-blue-100);
+  color: var(--nova-blue-900);
+  border: 1px solid var(--nova-border-strong);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}

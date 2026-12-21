@@ -1,0 +1,35 @@
+.nova-skeleton-card {
+  background-color: var(--nova-white);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  overflow: hidden;
+  height: 100%;
+}
+
+.nova-skeleton-block {
+  background: linear-gradient(90deg, #e8f0fe 25%, #f4f8ff 50%, #e8f0fe 75%);
+  background-size: 200% 100%;
+  animation: nova-shimmer 1.4s infinite ease-in-out;
+  border-radius: var(--nova-radius-sm);
+}
+
+.nova-skeleton-thumb {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border-radius: 0;
+}
+
+@keyframes nova-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-skeleton-block {
+    animation: none;
+  }
+}
