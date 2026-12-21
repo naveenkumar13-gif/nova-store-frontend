@@ -52,6 +52,7 @@ export default function ProductCard({ product, showAddToCart = false }) {
           alt={product.name}
           className="nova-product-img"
           loading="lazy"
+          decoding="async"
           onError={handleImageError}
         />
       </Link>

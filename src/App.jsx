@@ -1,13 +1,16 @@
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import AppRoutes from './routes/AppRoutes';
 
 export default function App() {
   return (
-    <WishlistProvider>
-      <CartProvider>
-        <AppRoutes />
-      </CartProvider>
-    </WishlistProvider>
+    <ErrorBoundary>
+      <WishlistProvider>
+        <CartProvider>
+          <AppRoutes />
+        </CartProvider>
+      </WishlistProvider>
+    </ErrorBoundary>
   );
 }

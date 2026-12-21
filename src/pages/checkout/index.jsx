@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCart } from '../../hooks/useCart';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { submitDemoOrder } from '../../services/checkoutService';
 import CheckoutStepper from './components/CheckoutStepper';
 import ShippingForm from './components/ShippingForm';
@@ -27,6 +28,10 @@ const INITIAL_SHIPPING = {
  * Three-step Checkout page (Shipping -> Payment -> Review -> Demo Confirmation).
  */
 export default function CheckoutPage() {
+  usePageMeta({
+    title: 'Checkout — NOVA STORE',
+    description: 'Complete shipping details, select a payment method, and review your NOVA STORE order.',
+  });
   const { items, totals, appliedCoupon, clearCart } = useCart();
   const prefersReducedMotion = useReducedMotion();
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getFeaturedElectronics } from '../../services/productService';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import HeroBanner from './components/HeroBanner';
 import CategorySection from './components/CategorySection';
 import FeaturedProducts from './components/FeaturedProducts';
@@ -10,6 +11,11 @@ import './home.css';
  * HeroBanner, 6-card CategorySection, and 4-card FeaturedProducts.
  */
 export default function HomePage() {
+  usePageMeta({
+    title: 'NOVA STORE — Electronics, Mobiles, Laptops & Audio',
+    description:
+      'Shop the latest smartphones, laptops, wireless audio, wearables, and electronics accessories at NOVA STORE.',
+  });
   const [featured, setFeatured] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);

@@ -91,6 +91,8 @@ export default function OrderReview({
                     src={item.image}
                     alt={item.name}
                     className="nova-review-item-thumb"
+                    loading="lazy"
+                    decoding="async"
                     onError={handleImageError}
                   />
                   <div className="flex-grow-1 min-width-0">

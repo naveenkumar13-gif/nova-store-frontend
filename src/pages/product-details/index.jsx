@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useProduct } from '../../hooks/useProduct';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
 import { formatCurrency } from '../../utils/money';
@@ -318,6 +319,13 @@ function ProductDetailsContent({ product }) {
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const { product, isLoading, error, retry } = useProduct(id);
+
+  usePageMeta({
+    title: product?.name ? `${product.name} — NOVA STORE` : 'Product Details — NOVA STORE',
+    description:
+      product?.description ||
+      'Inspect product specifications, pricing, availability, and customer reviews at NOVA STORE.',
+  });
 
   if (isLoading) {
     return <LoadingState variant="detail" label="Loading product details..." />;

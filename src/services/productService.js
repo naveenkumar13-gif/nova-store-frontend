@@ -10,8 +10,12 @@ import {
 
 const DEFAULT_PAGE_SIZE = 6;
 const USD_TO_INR_RATE = 83;
+const CACHE_TTL_MS = 5 * 60 * 1000;
 export const PRICE_MIN_LIMIT = 5000;
 export const PRICE_MAX_LIMIT = 100000;
+
+let catalogCache = null;
+const productByIdCache = new Map();
 
 function convertUsdToInr(amount) {
   return Math.max(
@@ -130,6 +134,10 @@ function compareProducts(a, b, sortKey) {
 }
 
 async function fetchFullElectronicsDataset(signal) {
+  if (catalogCache && Date.now() < catalogCache.expiresAt) {
+    return catalogCache.data;
+  }
+
   const results = await Promise.allSettled(
     DUMMYJSON_ELECTRONICS_SLUGS.map((slug) =>
       httpClient.get(`/products/category/${encodeURIComponent(slug)}`, {
@@ -149,6 +157,13 @@ async function fetchFullElectronicsDataset(signal) {
     } else if (res.reason?.name === 'CanceledError' || res.reason?.code === 'ERR_CANCELED') {
       throw normalizeHttpError(res.reason);
     }
+  }
+
+  if (apiItems.length > 0) {
+    catalogCache = {
+      data: apiItems,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    };
   }
 
   return apiItems;
@@ -292,6 +307,11 @@ export async function getProductById(id, { signal } = {}) {
     };
   }
 
+  const cached = productByIdCache.get(numericId);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.data;
+  }
+
   try {
     const response = await httpClient.get(`/products/${numericId}`, { signal });
     const product = mapProduct(response.data);
@@ -303,7 +323,12 @@ export async function getProductById(id, { signal } = {}) {
         isAborted: false,
       };
     }
-    return normalizeApiItemToInr(product);
+    const normalized = normalizeApiItemToInr(product);
+    productByIdCache.set(numericId, {
+      data: normalized,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    });
+    return normalized;
   } catch (error) {
     if (error?.code === 'INVALID_ID' || error?.code === 'NOT_FOUND') {
       throw error;

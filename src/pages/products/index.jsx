@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { getCategoryLabel } from '../../config/categories';
 import { PRICE_MAX_LIMIT, PRICE_MIN_LIMIT } from '../../services/productService';
 import { formatCurrency } from '../../utils/money';
@@ -170,6 +171,11 @@ export default function ProductsPage() {
       : selectedCategories.length > 1
         ? selectedCategories.map(getCategoryLabel).join(', ')
         : 'All Electronics';
+
+  usePageMeta({
+    title: `${headingLabel} — NOVA STORE`,
+    description: `Browse ${headingLabel.toLowerCase()} with dynamic price, brand, and rating filters at NOVA STORE.`,
+  });
 
   return (
     <div className="d-flex flex-column gap-3">

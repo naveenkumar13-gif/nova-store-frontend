@@ -14,6 +14,7 @@ export default function CategoryCard({ label, image, to }) {
           alt={label}
           className="nova-cat-thumb"
           loading="lazy"
+          decoding="async"
           onError={handleImageError}
         />
       </div>

@@ -22,6 +22,8 @@ export default function CartItem({ item, onUpdateQuantity, onRemove }) {
           src={item.image}
           alt={item.name}
           className="nova-cart-item-thumb"
+          loading="lazy"
+          decoding="async"
           onError={handleImageError}
         />
       </Link>

@@ -26,6 +26,8 @@ export default function OrderSummary({ items, totals, appliedCoupon }) {
                 src={item.image}
                 alt={item.name}
                 className="nova-checkout-summary-thumb"
+                loading="lazy"
+                decoding="async"
                 onError={handleImageError}
               />
               <div className="flex-grow-1 min-width-0">

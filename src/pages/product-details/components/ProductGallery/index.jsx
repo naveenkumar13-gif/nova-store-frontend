@@ -35,6 +35,8 @@ export default function ProductGallery({
                   src={imgUrl}
                   alt=""
                   className="nova-gallery-thumb-img"
+                  loading="lazy"
+                  decoding="async"
                   onError={handleImageError}
                 />
               </button>

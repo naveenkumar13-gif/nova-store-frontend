@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../../hooks/useCart';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { ArrowRightIcon, CartIcon } from '../../components/Icons';
 import EmptyState from '../../components/EmptyState';
 import CartItemList from './components/CartItemList';
@@ -13,6 +14,10 @@ import './Cart.css';
  * Breadcrumb, My Cart item list, Coupon form, Order Summary, Checkout CTA, and Security notice.
  */
 export default function CartPage() {
+  usePageMeta({
+    title: 'My Cart — NOVA STORE',
+    description: 'Review items in your NOVA STORE shopping cart, apply coupons, and proceed to checkout.',
+  });
   const location = useLocation();
   const checkoutNotice = location.state?.checkoutNotice || '';
   const {

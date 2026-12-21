@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getDemoSession, signOutDemo } from '../../services/authService';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import AuthBanner from './components/AuthBanner';
 import AuthTabs from './components/AuthTabs';
 import LoginForm from './components/LoginForm';
@@ -14,6 +15,11 @@ import './Auth.css';
 export default function AuthPage({ initialTab = 'login' }) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(initialTab);
+
+  usePageMeta({
+    title: activeTab === 'register' ? 'Create Account — NOVA STORE' : 'Sign In — NOVA STORE',
+    description: 'Sign in or create a NOVA STORE demo account to manage your shopping experience.',
+  });
   const [demoUser, setDemoUser] = useState(() => getDemoSession());
   const [statusMessage, setStatusMessage] = useState('');
 
