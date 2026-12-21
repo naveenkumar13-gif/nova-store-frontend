@@ -1,0 +1,104 @@
+.nova-checkout-stepper {
+  background-color: var(--nova-white);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  padding: 0.9rem 1.25rem;
+  box-shadow: var(--nova-shadow-sm);
+}
+
+.nova-stepper-list {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.5rem;
+}
+
+.nova-stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1 1 0;
+}
+
+.nova-stepper-item:last-child {
+  flex: 0 0 auto;
+}
+
+.nova-stepper-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background-color var(--nova-transition), color var(--nova-transition),
+    border-color var(--nova-transition);
+}
+
+.nova-stepper-item.is-active .nova-stepper-circle {
+  background-color: var(--nova-blue-600);
+  color: var(--nova-white);
+}
+
+.nova-stepper-item.is-completed .nova-stepper-circle {
+  background-color: #16a34a;
+  color: var(--nova-white);
+}
+
+.nova-stepper-item.is-pending .nova-stepper-circle {
+  background-color: #f1f5f9;
+  color: var(--nova-text-muted);
+  border: 1px solid var(--nova-border-strong);
+}
+
+.nova-stepper-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nova-stepper-item.is-active .nova-stepper-label {
+  color: var(--nova-blue-600);
+}
+
+.nova-stepper-item.is-completed .nova-stepper-label {
+  color: var(--nova-text-primary);
+}
+
+.nova-stepper-item.is-pending .nova-stepper-label {
+  color: var(--nova-text-muted);
+  font-weight: 600;
+}
+
+.nova-stepper-line {
+  flex: 1 1 auto;
+  height: 2px;
+  background-color: var(--nova-border);
+  margin: 0 0.35rem;
+}
+
+.nova-stepper-line.is-completed {
+  background-color: #16a34a;
+}
+
+@media (max-width: 575.98px) {
+  .nova-checkout-stepper {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .nova-stepper-label {
+    font-size: 0.8rem;
+  }
+
+  .nova-stepper-circle {
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
+}

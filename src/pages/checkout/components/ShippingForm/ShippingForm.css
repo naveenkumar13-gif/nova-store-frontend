@@ -1,0 +1,82 @@
+.nova-checkout-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--nova-text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.nova-checkout-input {
+  border-color: var(--nova-border-strong);
+  border-radius: var(--nova-radius-sm);
+  padding: 0.58rem 0.8rem;
+  font-size: 0.94rem;
+  color: var(--nova-text-primary);
+}
+
+.nova-checkout-input:focus {
+  border-color: var(--nova-blue-600);
+  box-shadow: 0 0 0 3px rgba(13, 91, 255, 0.12);
+}
+
+.nova-phone-group {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--nova-border-strong);
+  border-radius: var(--nova-radius-sm);
+  background-color: var(--nova-white);
+  overflow: hidden;
+  transition: border-color var(--nova-transition), box-shadow var(--nova-transition);
+}
+
+.nova-phone-group:focus-within {
+  border-color: var(--nova-blue-600);
+  box-shadow: 0 0 0 3px rgba(13, 91, 255, 0.12);
+}
+
+.nova-phone-group.has-error {
+  border-color: var(--nova-danger);
+}
+
+.nova-phone-group.has-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.nova-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  background-color: var(--nova-card-subtle);
+  border-right: 1px solid var(--nova-border-strong);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--nova-text-secondary);
+  user-select: none;
+}
+
+.nova-phone-input {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.58rem 0.8rem;
+  font-size: 0.94rem;
+  color: var(--nova-text-primary);
+}
+
+.nova-pin-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--nova-text-secondary);
+  background-color: var(--nova-blue-50);
+  border: 1px solid #dbeafe;
+  border-radius: 0.35rem;
+  padding: 0.35rem 0.6rem;
+}
+
+@media (max-width: 767.98px) {
+  .nova-checkout-next-btn {
+    width: 100%;
+  }
+}

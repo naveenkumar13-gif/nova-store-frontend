@@ -1,21 +1,155 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useCart } from '../../hooks/useCart';
+import { submitDemoOrder } from '../../services/checkoutService';
+import CheckoutStepper from './components/CheckoutStepper';
+import ShippingForm from './components/ShippingForm';
+import PaymentMethod from './components/PaymentMethod';
+import OrderReview from './components/OrderReview';
+import OrderSummary from './components/OrderSummary';
+import OrderConfirmation from './components/OrderConfirmation';
+import './Checkout.css';
+
+const INITIAL_SHIPPING = {
+  fullName: '',
+  email: '',
+  phone: '',
+  street: '',
+  apartment: '',
+  city: '',
+  state: '',
+  postalCode: '',
+  country: 'IN',
+};
 
 /**
- * Checkout page shell (Phase 1). Form validation & demo confirmation arrive in Phase 3.
+ * Three-step Checkout page (Shipping -> Payment -> Review -> Demo Confirmation).
  */
 export default function CheckoutPage() {
+  const { items, totals, appliedCoupon, clearCart } = useCart();
+  const prefersReducedMotion = useReducedMotion();
+
+  const [step, setStep] = useState(1);
+  const [shipping, setShipping] = useState(INITIAL_SHIPPING);
+  const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
+
+  if (items.length === 0 && !confirmedOrder) {
+    return (
+      <Navigate
+        to="/cart"
+        replace
+        state={{
+          checkoutNotice: 'Your cart is empty. Please add items before proceeding to checkout.',
+        }}
+      />
+    );
+  }
+
+  const handlePlaceOrder = async () => {
+    if (isSubmitting || items.length === 0) return;
+    setIsSubmitting(true);
+    try {
+      const confirmation = await submitDemoOrder({
+        shipping,
+        paymentMethod,
+        items,
+        totals,
+        appliedCoupon,
+      });
+      setConfirmedOrder(confirmation);
+      clearCart();
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (confirmedOrder) {
+    return (
+      <div className="d-flex flex-column gap-3 py-2">
+        <nav aria-label="Breadcrumb" className="nova-checkout-breadcrumb">
+          <Link to="/">Home</Link>
+          <span className="mx-2" aria-hidden="true">
+            &rsaquo;
+          </span>
+          <Link to="/cart">Cart</Link>
+          <span className="mx-2" aria-hidden="true">
+            &rsaquo;
+          </span>
+          <span className="fw-semibold text-dark">Order Confirmed</span>
+        </nav>
+
+        <OrderConfirmation order={confirmedOrder} />
+      </div>
+    );
+  }
+
   return (
-    <section aria-labelledby="checkout-heading" className="bg-white border rounded-3 p-4 shadow-sm">
-      <h1 id="checkout-heading" className="h3 fw-bold mb-2">
-        Checkout
-      </h1>
-      <p className="text-secondary mb-3">
-        This route is configured for Phase 1. Shipping form validation, order summary, and local
-        demo confirmation will be implemented in Phase 3.
-      </p>
-      <Link to="/cart" className="btn btn-nova-outline btn-sm">
-        &larr; Return to Cart
-      </Link>
-    </section>
+    <div className="d-flex flex-column gap-3">
+      <nav aria-label="Breadcrumb" className="nova-checkout-breadcrumb">
+        <Link to="/">Home</Link>
+        <span className="mx-2" aria-hidden="true">
+          &rsaquo;
+        </span>
+        <Link to="/cart">Cart</Link>
+        <span className="mx-2" aria-hidden="true">
+          &rsaquo;
+        </span>
+        <span className="fw-semibold text-dark">Checkout</span>
+      </nav>
+
+      <h1 className="nova-checkout-title">Checkout</h1>
+
+      <CheckoutStepper currentStep={step} />
+
+      <div className="nova-checkout-grid mt-1">
+        <div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+            >
+              {step === 1 && (
+                <ShippingForm
+                  values={shipping}
+                  onChange={setShipping}
+                  onNext={() => setStep(2)}
+                />
+              )}
+
+              {step === 2 && (
+                <PaymentMethod
+                  selectedMethod={paymentMethod}
+                  onSelectMethod={setPaymentMethod}
+                  onBack={() => setStep(1)}
+                  onNext={() => setStep(3)}
+                />
+              )}
+
+              {step === 3 && (
+                <OrderReview
+                  shipping={shipping}
+                  paymentMethod={paymentMethod}
+                  items={items}
+                  totals={totals}
+                  isSubmitting={isSubmitting}
+                  onEditShipping={() => setStep(1)}
+                  onEditPayment={() => setStep(2)}
+                  onBack={() => setStep(2)}
+                  onPlaceOrder={handlePlaceOrder}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <OrderSummary items={items} totals={totals} appliedCoupon={appliedCoupon} />
+      </div>
+    </div>
   );
 }

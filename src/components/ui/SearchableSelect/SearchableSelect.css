@@ -1,0 +1,76 @@
+.nova-searchable-select {
+  position: relative;
+}
+
+.nova-select-chevron {
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--nova-text-muted);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.nova-select-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 220px;
+  overflow-y: auto;
+  background-color: var(--nova-white);
+  border: 1px solid var(--nova-border-strong);
+  border-radius: var(--nova-radius-sm);
+  box-shadow: var(--nova-shadow-md);
+  padding: 0.25rem;
+}
+
+.nova-select-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0.48rem 0.7rem;
+  font-size: 0.9rem;
+  color: var(--nova-text-primary);
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.nova-select-option:hover,
+.nova-select-option.is-highlighted {
+  background-color: var(--nova-blue-50);
+  color: var(--nova-blue-700);
+}
+
+.nova-select-option.is-selected {
+  font-weight: 700;
+  color: var(--nova-blue-600);
+}
+
+.nova-select-empty {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--nova-text-muted);
+}
+
+.nova-select-manual-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-top: 1px solid var(--nova-border);
+  background-color: var(--nova-card-subtle);
+  padding: 0.55rem 0.7rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--nova-blue-600);
+  cursor: pointer;
+}
+
+.nova-select-manual-btn:hover {
+  background-color: var(--nova-blue-50);
+}

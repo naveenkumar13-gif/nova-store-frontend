@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../../hooks/useCart';
 import { ArrowRightIcon } from '../../components/Icons';
 import EmptyState from '../../components/EmptyState';
@@ -13,6 +13,8 @@ import './Cart.css';
  * Breadcrumb, My Cart item list, Coupon form, Order Summary, Checkout CTA, and Security notice.
  */
 export default function CartPage() {
+  const location = useLocation();
+  const checkoutNotice = location.state?.checkoutNotice || '';
   const {
     items,
     cartCount,
@@ -40,6 +42,12 @@ export default function CartPage() {
       <h1 className="nova-cart-title">
         My Cart <span className="nova-cart-count">({itemCountLabel})</span>
       </h1>
+
+      {checkoutNotice && (
+        <div className="alert alert-info py-2 px-3 small mb-0" role="status">
+          {checkoutNotice}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="py-3">
