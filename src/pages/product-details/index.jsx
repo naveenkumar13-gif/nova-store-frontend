@@ -14,17 +14,25 @@ import VariantSelectors from './components/VariantSelectors';
 import ProductTabs from './components/ProductTabs';
 import './product-details.css';
 
+function formatRatingValue(rating) {
+  if (typeof rating !== 'number' || !Number.isFinite(rating)) {
+    return '';
+  }
+  return rating % 1 === 0 ? rating.toFixed(1) : String(Number(rating.toFixed(2)));
+}
+
 function ProductRatingRow({ rating, reviewCount }) {
   if (typeof rating !== 'number') {
     return <span className="small text-secondary">No ratings yet</span>;
   }
   const fullStars = Math.round(rating);
+  const formattedRating = formatRatingValue(rating);
   const formattedCount = new Intl.NumberFormat('en-US').format(reviewCount ?? 0);
 
   return (
     <div
       className="d-flex align-items-center gap-2 flex-wrap"
-      aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${formattedCount} reviews`}
+      aria-label={`Rated ${formattedRating} out of 5 from ${formattedCount} reviews`}
     >
       <div className="d-inline-flex align-items-center gap-1">
         {Array.from({ length: 5 }).map((_, idx) => (
@@ -40,7 +48,7 @@ function ProductRatingRow({ rating, reviewCount }) {
         ))}
       </div>
       <span className="small fw-semibold text-dark">
-        {rating.toFixed(1)}{' '}
+        {formattedRating}{' '}
         <span className="text-secondary fw-normal">({formattedCount} Reviews)</span>
       </span>
     </div>

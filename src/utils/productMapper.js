@@ -160,13 +160,22 @@ export function mapProduct(raw) {
     : [];
 
   const reviews = Array.isArray(raw.reviews)
-    ? raw.reviews.map((rev, idx) => ({
-        id: rev.id || idx + 1,
-        author: rev.reviewerName || rev.author || 'Verified Buyer',
-        rating: Number.isFinite(Number(rev.rating)) ? Number(rev.rating) : 5,
-        comment: typeof rev.comment === 'string' ? rev.comment : '',
-        date: typeof rev.date === 'string' ? rev.date : '',
-      }))
+    ? raw.reviews.map((rev, idx) => {
+        const reviewerName =
+          typeof rev.reviewerName === 'string' && rev.reviewerName.trim()
+            ? rev.reviewerName.trim()
+            : typeof rev.author === 'string' && rev.author.trim()
+              ? rev.author.trim()
+              : 'Anonymous';
+        return {
+          id: rev.id || idx + 1,
+          reviewerName,
+          author: reviewerName,
+          rating: Number.isFinite(Number(rev.rating)) ? Number(rev.rating) : 0,
+          comment: typeof rev.comment === 'string' ? rev.comment : '',
+          date: typeof rev.date === 'string' ? rev.date : '',
+        };
+      })
     : [];
 
   const category = typeof raw.category === 'string' ? raw.category.trim() : 'uncategorized';
@@ -189,7 +198,7 @@ export function mapProduct(raw) {
 
   const stock = Number.isFinite(Number(raw.stock)) ? Math.max(0, Math.floor(Number(raw.stock))) : 0;
   const rating = toFiniteNumber(raw.rating);
-  const reviewCount = toFiniteNumber(raw.reviewCount);
+  const reviewCount = toFiniteNumber(raw.reviewCount ?? raw.totalReviews ?? raw.reviewsCount);
   const sku = typeof raw.sku === 'string' && raw.sku.trim() ? raw.sku.trim() : undefined;
   const availabilityStatus =
     typeof raw.availabilityStatus === 'string' && raw.availabilityStatus.trim()

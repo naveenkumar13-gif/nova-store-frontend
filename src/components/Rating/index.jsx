@@ -9,17 +9,19 @@ export default function Rating({ value, reviewCountLabel }) {
     return null;
   }
 
+  const formattedValue = value % 1 === 0 ? value.toFixed(1) : String(Number(value.toFixed(2)));
+
   return (
     <div
       className="nova-rating"
-      aria-label={`Rated ${value.toFixed(1)} out of 5${
+      aria-label={`Rated ${formattedValue} out of 5${
         reviewCountLabel ? ` (${reviewCountLabel} reviews)` : ''
       }`}
     >
       <span className="nova-rating-star">
         <StarIcon size={15} />
       </span>
-      <span className="nova-rating-value">{value.toFixed(1)}</span>
+      <span className="nova-rating-value">{formattedValue}</span>
       {reviewCountLabel && <span className="nova-rating-count">({reviewCountLabel})</span>}
     </div>
   );
