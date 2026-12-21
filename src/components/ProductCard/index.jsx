@@ -18,9 +18,16 @@ export default function ProductCard({ product, showAddToCart = false }) {
   const { isWishlisted, toggleWishlist } = useWishlist();
 
   const wishlisted = isWishlisted(product.id);
-  const isOutOfStock = product.stock <= 0;
+  const hasPrice = typeof product.price === 'number' && Number.isFinite(product.price);
+  const isOutOfStock = (product.stock ?? 0) <= 0;
+  const hasOriginalPrice =
+    hasPrice &&
+    typeof product.originalPrice === 'number' &&
+    product.originalPrice > product.price;
+  const hasDiscount = typeof product.discountPercent === 'number' && product.discountPercent > 0;
 
   const handleAddToCart = () => {
+    if (isOutOfStock || !hasPrice) return;
     addItem(product, 1);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);
@@ -57,8 +64,24 @@ export default function ProductCard({ product, showAddToCart = false }) {
           </Link>
         </h3>
 
-        <div className="nova-product-price">
-          {formatCurrency(product.price, product.currency)}
+        <div className="d-flex align-items-center flex-wrap gap-2">
+          {hasPrice ? (
+            <span className="nova-product-price">
+              {formatCurrency(product.price, product.currency || 'INR')}
+            </span>
+          ) : (
+            <span className="nova-product-price text-secondary fs-6">Price unavailable</span>
+          )}
+          {hasOriginalPrice && (
+            <span className="nova-product-original-price">
+              {formatCurrency(product.originalPrice, product.currency || 'INR')}
+            </span>
+          )}
+          {hasDiscount && (
+            <span className="nova-product-discount-badge">
+              {Math.round(product.discountPercent)}% OFF
+            </span>
+          )}
         </div>
 
         <div className="pt-1">
@@ -70,7 +93,7 @@ export default function ProductCard({ product, showAddToCart = false }) {
             <button
               type="button"
               className="btn nova-add-to-cart-btn"
-              disabled={isOutOfStock}
+              disabled={isOutOfStock || !hasPrice}
               onClick={handleAddToCart}
             >
               <CartIcon size={16} />

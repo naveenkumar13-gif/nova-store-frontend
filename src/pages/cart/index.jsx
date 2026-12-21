@@ -1,26 +1,85 @@
 import { Link } from 'react-router-dom';
+import { useCart } from '../../hooks/useCart';
+import { ArrowRightIcon } from '../../components/Icons';
+import EmptyState from '../../components/EmptyState';
+import CartItemList from './components/CartItemList';
+import CouponForm from './components/CouponForm';
+import OrderSummary from './components/OrderSummary';
+import CheckoutNotice from './components/CheckoutNotice';
+import './Cart.css';
 
 /**
- * Shopping cart page shell (Phase 1). Cart context & persistence arrive in Phase 3.
+ * Shopping Cart page matching the NOVA STORE reference design:
+ * Breadcrumb, My Cart item list, Coupon form, Order Summary, Checkout CTA, and Security notice.
  */
 export default function CartPage() {
+  const {
+    items,
+    cartCount,
+    totals,
+    appliedCoupon,
+    updateQuantity,
+    removeItem,
+    applyCoupon,
+    removeCoupon,
+  } = useCart();
+
+  const itemCountLabel = cartCount === 1 ? '1 Item' : `${cartCount} Items`;
+  const primaryCurrency = items[0]?.currency || 'INR';
+
   return (
-    <section aria-labelledby="cart-heading" className="bg-white border rounded-3 p-4 shadow-sm">
-      <h1 id="cart-heading" className="h3 fw-bold mb-2">
-        Shopping Cart
+    <div className="d-flex flex-column gap-3">
+      <nav aria-label="Breadcrumb" className="nova-cart-breadcrumb">
+        <Link to="/">Home</Link>
+        <span className="mx-2" aria-hidden="true">
+          &rsaquo;
+        </span>
+        <span className="fw-semibold text-dark">Cart</span>
+      </nav>
+
+      <h1 className="nova-cart-title">
+        My Cart <span className="nova-cart-count">({itemCountLabel})</span>
       </h1>
-      <p className="text-secondary mb-3">
-        Your cart is currently empty. Persistent cart state and quantity controls will be added in
-        Phase 3.
-      </p>
-      <div className="d-flex gap-2">
-        <Link to="/products" className="btn btn-nova-primary btn-sm">
-          Continue Shopping
-        </Link>
-        <Link to="/checkout" className="btn btn-nova-outline btn-sm">
-          Checkout
-        </Link>
-      </div>
-    </section>
+
+      {items.length === 0 ? (
+        <div className="py-3">
+          <EmptyState
+            title="Your cart is empty"
+            message="Looks like you haven't added any electronics to your cart yet."
+          >
+            <Link to="/products" className="btn btn-nova-primary btn-sm">
+              Continue Shopping
+            </Link>
+          </EmptyState>
+        </div>
+      ) : (
+        <div className="row g-4 align-items-start mt-1">
+          <div className="col-12 col-lg-8 d-flex flex-column gap-3">
+            <CartItemList
+              items={items}
+              onUpdateQuantity={updateQuantity}
+              onRemove={removeItem}
+            />
+
+            <CouponForm
+              appliedCoupon={appliedCoupon}
+              onApplyCoupon={applyCoupon}
+              onRemoveCoupon={removeCoupon}
+            />
+          </div>
+
+          <div className="col-12 col-lg-4 d-flex flex-column gap-3">
+            <OrderSummary totals={totals} currency={primaryCurrency} />
+
+            <Link to="/checkout" className="btn nova-checkout-cta">
+              <span>Proceed to Checkout</span>
+              <ArrowRightIcon size={18} />
+            </Link>
+
+            <CheckoutNotice />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

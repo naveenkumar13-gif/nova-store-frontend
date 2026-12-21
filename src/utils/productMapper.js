@@ -1,3 +1,5 @@
+import { getCategoryLabel } from '../config/categories';
+
 /**
  * Inline SVG data URI used as a local fallback image without network retries.
  */
@@ -13,8 +15,129 @@ export const FALLBACK_PRODUCT_IMAGE =
     '</svg>'
   );
 
+function toFiniteNumber(value) {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+}
+
+function normalizeColors(rawColors) {
+  if (!Array.isArray(rawColors)) {
+    return [];
+  }
+  return rawColors
+    .map((color) => {
+      if (typeof color === 'string' && color.trim()) {
+        const name = color.trim();
+        return { name, hex: name.toLowerCase() };
+      }
+      if (color && typeof color === 'object' && typeof color.name === 'string' && color.name.trim()) {
+        return {
+          name: color.name.trim(),
+          hex: typeof color.hex === 'string' && color.hex.trim() ? color.hex.trim() : '#cbd5e1',
+          ...(typeof color.image === 'string' && color.image.trim() ? { image: color.image.trim() } : {}),
+        };
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
+
+function normalizeVariants(rawVariants, fallbackStock) {
+  if (!Array.isArray(rawVariants)) {
+    return [];
+  }
+  return rawVariants
+    .map((variant) => {
+      if (!variant || typeof variant !== 'object') {
+        return null;
+      }
+      const storage =
+        typeof variant.storage === 'string' && variant.storage.trim()
+          ? variant.storage.trim()
+          : typeof variant.label === 'string' && variant.label.trim()
+            ? variant.label.trim()
+            : '';
+      if (!storage) {
+        return null;
+      }
+      const price = toFiniteNumber(variant.price);
+      const originalPrice = toFiniteNumber(variant.originalPrice);
+      const rawDiscount = toFiniteNumber(variant.discountPercent ?? variant.discountPercentage);
+      const stock = toFiniteNumber(variant.stock);
+
+      return {
+        storage,
+        ...(price !== null ? { price } : {}),
+        ...(originalPrice !== null && originalPrice > 0 ? { originalPrice } : {}),
+        ...(rawDiscount !== null && rawDiscount > 0 ? { discountPercent: Math.round(rawDiscount) } : {}),
+        stock: stock !== null ? Math.max(0, Math.floor(stock)) : fallbackStock,
+      };
+    })
+    .filter(Boolean);
+}
+
+function buildSpecifications(raw, { category, brand, stock }) {
+  if (Array.isArray(raw.specifications) && raw.specifications.length > 0) {
+    const mapped = raw.specifications
+      .filter((spec) => spec && typeof spec.label === 'string' && spec.label.trim() && spec.value !== undefined && spec.value !== null && String(spec.value).trim() !== '')
+      .map((spec) => ({
+        label: spec.label.trim(),
+        value: String(spec.value).trim(),
+      }));
+    if (mapped.length > 0) {
+      return mapped;
+    }
+  }
+
+  const specs = [];
+  if (brand) {
+    specs.push({ label: 'Brand', value: brand });
+  }
+  if (category && category !== 'uncategorized') {
+    specs.push({ label: 'Category', value: getCategoryLabel(category) });
+  }
+  if (typeof raw.sku === 'string' && raw.sku.trim()) {
+    specs.push({ label: 'SKU', value: raw.sku.trim() });
+  }
+  if (typeof raw.availabilityStatus === 'string' && raw.availabilityStatus.trim()) {
+    specs.push({ label: 'Availability', value: raw.availabilityStatus.trim() });
+  } else {
+    specs.push({ label: 'Availability', value: stock > 0 ? 'In Stock' : 'Out of Stock' });
+  }
+  if (typeof raw.warrantyInformation === 'string' && raw.warrantyInformation.trim()) {
+    specs.push({ label: 'Warranty', value: raw.warrantyInformation.trim() });
+  }
+  if (typeof raw.shippingInformation === 'string' && raw.shippingInformation.trim()) {
+    specs.push({ label: 'Shipping', value: raw.shippingInformation.trim() });
+  }
+  if (typeof raw.returnPolicy === 'string' && raw.returnPolicy.trim()) {
+    specs.push({ label: 'Return Policy', value: raw.returnPolicy.trim() });
+  }
+  const weight = toFiniteNumber(raw.weight);
+  if (weight !== null && weight > 0) {
+    specs.push({ label: 'Weight', value: `${weight} g` });
+  }
+  if (raw.dimensions && typeof raw.dimensions === 'object') {
+    const w = toFiniteNumber(raw.dimensions.width);
+    const h = toFiniteNumber(raw.dimensions.height);
+    const d = toFiniteNumber(raw.dimensions.depth);
+    if (w !== null && h !== null && d !== null) {
+      specs.push({ label: 'Dimensions', value: `${w} × ${h} × ${d} cm` });
+    }
+  }
+  const minOrder = toFiniteNumber(raw.minimumOrderQuantity);
+  if (minOrder !== null && minOrder > 1) {
+    specs.push({ label: 'Minimum Order Qty', value: String(Math.floor(minOrder)) });
+  }
+
+  return specs;
+}
+
 /**
- * Normalizes a single DummyJSON product payload into the NOVA STORE model.
+ * Normalizes a single DummyJSON (or future API) product payload into the NOVA STORE model.
  */
 export function mapProduct(raw) {
   if (!raw || typeof raw !== 'object') {
@@ -28,7 +151,11 @@ export function mapProduct(raw) {
 
   const images = Array.isArray(raw.images)
     ? Array.from(
-        new Set(raw.images.filter((src) => typeof src === 'string' && src.trim().length > 0))
+        new Set(
+          raw.images
+            .filter((src) => typeof src === 'string' && src.trim().length > 0)
+            .map((src) => src.trim())
+        )
       )
     : [];
 
@@ -42,18 +169,57 @@ export function mapProduct(raw) {
       }))
     : [];
 
+  const category = typeof raw.category === 'string' ? raw.category.trim() : 'uncategorized';
+  const brand = typeof raw.brand === 'string' && raw.brand.trim() ? raw.brand.trim() : undefined;
+  const price = toFiniteNumber(raw.price);
+  const rawOriginalPrice = toFiniteNumber(raw.originalPrice);
+  const originalPrice =
+    rawOriginalPrice !== null && rawOriginalPrice > 0 ? rawOriginalPrice : undefined;
+  const rawDiscount = toFiniteNumber(raw.discountPercent ?? raw.discountPercentage);
+  let discountPercent =
+    rawDiscount !== null && rawDiscount > 0 ? Math.round(rawDiscount) : undefined;
+  if (
+    discountPercent === undefined &&
+    originalPrice !== undefined &&
+    price !== null &&
+    originalPrice > price
+  ) {
+    discountPercent = Math.round(((originalPrice - price) / originalPrice) * 100);
+  }
+
+  const stock = Number.isFinite(Number(raw.stock)) ? Math.max(0, Math.floor(Number(raw.stock))) : 0;
+  const rating = toFiniteNumber(raw.rating);
+  const reviewCount = toFiniteNumber(raw.reviewCount);
+
+  const highlights = Array.isArray(raw.highlights)
+    ? raw.highlights.filter((item) => typeof item === 'string' && item.trim()).map((item) => item.trim())
+    : [];
+
+  const colors = normalizeColors(raw.colors);
+  const variants = normalizeVariants(raw.variants, stock);
+  const specifications = buildSpecifications(raw, { category, brand, stock });
+
   return {
     id: Number(raw.id),
     name: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : 'Untitled Product',
-    description:
-      typeof raw.description === 'string' ? raw.description.trim() : '',
-    category: typeof raw.category === 'string' ? raw.category.trim() : 'uncategorized',
-    brand: typeof raw.brand === 'string' && raw.brand.trim() ? raw.brand.trim() : undefined,
-    price: Number.isFinite(Number(raw.price)) ? Number(raw.price) : 0,
-    rating: Number.isFinite(Number(raw.rating)) ? Number(raw.rating) : undefined,
-    stock: Number.isFinite(Number(raw.stock)) ? Math.max(0, Math.floor(Number(raw.stock))) : 0,
+    description: typeof raw.description === 'string' ? raw.description.trim() : '',
+    category,
+    brand,
+    price,
+    ...(originalPrice !== undefined ? { originalPrice } : {}),
+    ...(discountPercent !== undefined ? { discountPercent } : {}),
+    ...(typeof raw.currency === 'string' && raw.currency.trim()
+      ? { currency: raw.currency.trim().toUpperCase() }
+      : {}),
+    rating: rating !== null ? rating : undefined,
+    reviewCount: reviewCount !== null ? Math.max(0, Math.floor(reviewCount)) : reviews.length,
+    stock,
     thumbnail,
     images: images.length > 0 ? images : [thumbnail],
+    highlights,
+    colors,
+    variants,
+    specifications,
     reviews,
     source: 'api',
   };

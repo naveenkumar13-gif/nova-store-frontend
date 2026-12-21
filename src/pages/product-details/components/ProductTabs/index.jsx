@@ -2,6 +2,21 @@ import { useState } from 'react';
 import Rating from '../../../../components/Rating';
 import './ProductTabs.css';
 
+const dateFormatter = new Intl.DateTimeFormat('en-IN', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+
+function formatReviewDate(rawDate) {
+  if (!rawDate) return '';
+  const parsed = new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return rawDate;
+  }
+  return dateFormatter.format(parsed);
+}
+
 const TABS = [
   { id: 'description', label: 'Description' },
   { id: 'specifications', label: 'Specifications' },
@@ -27,14 +42,7 @@ export default function ProductTabs({ product }) {
     }
   };
 
-  const specs =
-    product.specifications && product.specifications.length > 0
-      ? product.specifications
-      : [
-          { label: 'Category', value: product.category },
-          ...(product.brand ? [{ label: 'Brand', value: product.brand }] : []),
-          { label: 'Availability', value: product.stock > 0 ? 'In Stock' : 'Out of Stock' },
-        ];
+  const specs = Array.isArray(product.specifications) ? product.specifications : [];
 
   return (
     <div className="mt-4">
@@ -84,20 +92,24 @@ export default function ProductTabs({ product }) {
           aria-labelledby="tab-specifications"
           className="nova-tab-panel"
         >
-          <div className="table-responsive">
-            <table className="table table-sm table-bordered mb-0">
-              <tbody>
-                {specs.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row" className="bg-light text-dark w-35" style={{ width: '38%' }}>
-                      {row.label}
-                    </th>
-                    <td>{row.value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {specs.length > 0 ? (
+            <div className="table-responsive">
+              <table className="table table-sm table-bordered mb-0">
+                <tbody>
+                  {specs.map((row) => (
+                    <tr key={row.label}>
+                      <th scope="row" className="bg-light text-dark" style={{ width: '38%' }}>
+                        {row.label}
+                      </th>
+                      <td>{row.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-muted mb-0">No specifications available for this product.</p>
+          )}
         </div>
       )}
 
@@ -126,7 +138,9 @@ export default function ProductTabs({ product }) {
                     <Rating value={review.rating} />
                   </div>
                   <p className="small text-secondary mb-1">{review.comment}</p>
-                  {review.date && <span className="small text-muted">{review.date}</span>}
+                  {review.date && (
+                    <span className="small text-muted">{formatReviewDate(review.date)}</span>
+                  )}
                 </div>
               ))}
             </div>

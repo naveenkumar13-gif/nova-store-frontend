@@ -302,11 +302,53 @@ const CURATED_CATALOG_PRODUCTS = [
 
 const CURATED_FEATURED_IDS = [9001, 9002, 9003, 9004];
 
-function normalizeApiItemToInr(item) {
-  const inrPrice = Math.max(
+function convertUsdToInr(amount) {
+  return Math.max(
     PRICE_MIN_LIMIT,
-    Math.min(PRICE_MAX_LIMIT, Math.round(item.price * USD_TO_INR_RATE))
+    Math.min(PRICE_MAX_LIMIT, Math.round(amount * USD_TO_INR_RATE))
   );
+}
+
+function normalizeApiItemToInr(item) {
+  const isAlreadyInr = item.currency === 'INR';
+  const inrPrice =
+    item.price === null || item.price === undefined
+      ? null
+      : isAlreadyInr
+        ? item.price
+        : convertUsdToInr(item.price);
+
+  let inrOriginalPrice;
+  if (typeof item.originalPrice === 'number' && item.originalPrice > 0) {
+    inrOriginalPrice = isAlreadyInr ? item.originalPrice : convertUsdToInr(item.originalPrice);
+  } else if (
+    typeof inrPrice === 'number' &&
+    inrPrice > 0 &&
+    typeof item.discountPercent === 'number' &&
+    item.discountPercent > 0 &&
+    item.discountPercent < 100
+  ) {
+    const computedOriginal = Math.round(inrPrice / (1 - item.discountPercent / 100));
+    if (computedOriginal > inrPrice) {
+      inrOriginalPrice = computedOriginal;
+    }
+  }
+
+  const normalizedVariants = Array.isArray(item.variants)
+    ? item.variants.map((variant) => ({
+        ...variant,
+        ...(typeof variant.price === 'number'
+          ? { price: isAlreadyInr ? variant.price : convertUsdToInr(variant.price) }
+          : {}),
+        ...(typeof variant.originalPrice === 'number'
+          ? {
+              originalPrice: isAlreadyInr
+                ? variant.originalPrice
+                : convertUsdToInr(variant.originalPrice),
+            }
+          : {}),
+      }))
+    : [];
 
   // Map DummyJSON mobile-accessories into audio / wearables / mobile-accessories
   let resolvedCategory = item.category;
@@ -319,15 +361,23 @@ function normalizeApiItemToInr(item) {
     }
   }
 
-  const reviewCount = Math.max(25, Math.round((item.rating || 4.0) * 85));
+  const reviewCount = item.reviews?.length || item.reviewCount || 0;
+  const reviewCountLabel =
+    reviewCount > 0
+      ? reviewCount >= 1000
+        ? `${(reviewCount / 1000).toFixed(1)}k`
+        : String(reviewCount)
+      : undefined;
 
   return {
     ...item,
     category: resolvedCategory,
     price: inrPrice,
+    ...(inrOriginalPrice !== undefined ? { originalPrice: inrOriginalPrice } : {}),
+    variants: normalizedVariants,
     currency: 'INR',
-    reviewCount: item.reviews?.length || reviewCount,
-    reviewCountLabel: reviewCount >= 1000 ? `${(reviewCount / 1000).toFixed(1)}k` : String(reviewCount),
+    reviewCount,
+    ...(reviewCountLabel ? { reviewCountLabel } : {}),
     popularity: Math.round((item.rating || 4.0) * 18),
   };
 }

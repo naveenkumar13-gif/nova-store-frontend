@@ -16,7 +16,7 @@ import './product-details.css';
 
 function ProductRatingRow({ rating, reviewCount }) {
   if (typeof rating !== 'number') {
-    return null;
+    return <span className="small text-secondary">No ratings yet</span>;
   }
   const fullStars = Math.round(rating);
   const formattedCount = new Intl.NumberFormat('en-US').format(reviewCount ?? 0);
@@ -69,8 +69,10 @@ function ProductDetailsContent({ product }) {
   const activePrice = selectedVariant?.price ?? product.price;
   const activeOriginalPrice = selectedVariant?.originalPrice ?? product.originalPrice;
   const activeDiscount = selectedVariant?.discountPercent ?? product.discountPercent;
-  const activeStock = selectedVariant?.stock ?? product.stock;
+  const activeStock = selectedVariant?.stock ?? product.stock ?? 0;
+  const hasPrice = typeof activePrice === 'number' && Number.isFinite(activePrice);
   const isOutOfStock = activeStock <= 0;
+  const isPurchaseDisabled = isOutOfStock || !hasPrice;
 
   const displayTitle = selectedVariant?.storage
     ? `${product.name} (${selectedVariant.storage})`
@@ -105,7 +107,7 @@ function ProductDetailsContent({ product }) {
   });
 
   const handleAddToCart = () => {
-    if (isOutOfStock) return;
+    if (isPurchaseDisabled) return;
     addItem(product, quantity, buildActiveVariantPayload());
     const variantParts = [selectedColor?.name, selectedVariant?.storage].filter(Boolean);
     const suffix = variantParts.length > 0 ? ` (${variantParts.join(', ')})` : '';
@@ -113,7 +115,7 @@ function ProductDetailsContent({ product }) {
   };
 
   const handleBuyNow = () => {
-    if (isOutOfStock) return;
+    if (isPurchaseDisabled) return;
     buyNowItem(product, quantity, buildActiveVariantPayload());
     navigate('/checkout');
   };
@@ -162,16 +164,22 @@ function ProductDetailsContent({ product }) {
           </div>
 
           <div className="d-flex align-items-center flex-wrap gap-2">
-            <span className="nova-detail-price">
-              {formatCurrency(activePrice, product.currency)}
-            </span>
-            {activeOriginalPrice && activeOriginalPrice > activePrice && (
-              <span className="nova-detail-original-price">
-                {formatCurrency(activeOriginalPrice, product.currency)}
+            {hasPrice ? (
+              <span className="nova-detail-price">
+                {formatCurrency(activePrice, product.currency || 'INR')}
               </span>
+            ) : (
+              <span className="nova-detail-price text-secondary fs-5">Price unavailable</span>
             )}
-            {activeDiscount > 0 && (
-              <span className="nova-discount-badge">{activeDiscount}% OFF</span>
+            {hasPrice &&
+              typeof activeOriginalPrice === 'number' &&
+              activeOriginalPrice > activePrice && (
+                <span className="nova-detail-original-price">
+                  {formatCurrency(activeOriginalPrice, product.currency || 'INR')}
+                </span>
+              )}
+            {typeof activeDiscount === 'number' && activeDiscount > 0 && (
+              <span className="nova-discount-badge">{Math.round(activeDiscount)}% OFF</span>
             )}
           </div>
 
@@ -205,7 +213,7 @@ function ProductDetailsContent({ product }) {
               value={quantity}
               min={1}
               max={activeStock}
-              disabled={isOutOfStock}
+              disabled={isPurchaseDisabled}
               onChange={setQuantity}
             />
           </div>
@@ -214,7 +222,7 @@ function ProductDetailsContent({ product }) {
             <button
               type="button"
               className="btn nova-detail-add-btn"
-              disabled={isOutOfStock}
+              disabled={isPurchaseDisabled}
               onClick={handleAddToCart}
             >
               <CartIcon size={18} />
@@ -224,7 +232,7 @@ function ProductDetailsContent({ product }) {
             <button
               type="button"
               className="btn nova-detail-buy-btn"
-              disabled={isOutOfStock}
+              disabled={isPurchaseDisabled}
               onClick={handleBuyNow}
             >
               Buy Now
@@ -277,7 +285,16 @@ export default function ProductDetailsPage() {
   }
 
   if (!product) {
-    return null;
+    return (
+      <ErrorState
+        title="Product not found"
+        message="Product details are currently unavailable for this item."
+      >
+        <Link to="/products" className="btn btn-nova-outline btn-sm">
+          &larr; Back to Shop
+        </Link>
+      </ErrorState>
+    );
   }
 
   return <ProductDetailsContent key={product.id} product={product} />;

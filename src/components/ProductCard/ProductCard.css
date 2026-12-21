@@ -76,6 +76,23 @@
   color: var(--nova-text-primary);
 }
 
+.nova-product-original-price {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--nova-text-muted);
+  text-decoration: line-through;
+}
+
+.nova-product-discount-badge {
+  background-color: #16a34a;
+  color: var(--nova-white);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.42rem;
+  border-radius: 0.3rem;
+  letter-spacing: 0.02em;
+}
+
 .nova-add-to-cart-btn {
   display: inline-flex;
   align-items: center;

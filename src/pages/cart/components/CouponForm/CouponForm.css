@@ -1,0 +1,41 @@
+.nova-coupon-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--nova-text-primary);
+}
+
+.nova-coupon-form {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.nova-coupon-input {
+  flex: 1 1 auto;
+  border-color: var(--nova-border-strong);
+  border-radius: var(--nova-radius-sm);
+  padding: 0.58rem 0.85rem;
+  font-size: 0.925rem;
+}
+
+.nova-coupon-input:focus {
+  border-color: var(--nova-blue-600);
+  box-shadow: 0 0 0 3px rgba(13, 91, 255, 0.12);
+}
+
+.nova-coupon-apply-btn {
+  flex-shrink: 0;
+  min-width: 96px;
+  padding: 0.58rem 1.25rem;
+  background-color: var(--nova-blue-600);
+  border-color: var(--nova-blue-600);
+  color: var(--nova-white);
+  font-weight: 600;
+  border-radius: var(--nova-radius-sm);
+  transition: background-color var(--nova-transition);
+}
+
+.nova-coupon-apply-btn:hover {
+  background-color: var(--nova-blue-700);
+  border-color: var(--nova-blue-700);
+  color: var(--nova-white);
+}

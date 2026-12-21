@@ -1,0 +1,56 @@
+.nova-cart-breadcrumb {
+  font-size: 0.875rem;
+  color: var(--nova-text-secondary);
+}
+
+.nova-cart-breadcrumb a {
+  color: var(--nova-text-secondary);
+  text-decoration: none;
+}
+
+.nova-cart-breadcrumb a:hover {
+  color: var(--nova-blue-600);
+  text-decoration: underline;
+}
+
+.nova-cart-title {
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  color: var(--nova-text-primary);
+  margin: 0;
+}
+
+.nova-cart-count {
+  font-weight: 500;
+  color: var(--nova-text-secondary);
+}
+
+.nova-cart-card {
+  background-color: var(--nova-white);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  box-shadow: var(--nova-shadow-sm);
+}
+
+.nova-checkout-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.78rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  background-color: var(--nova-blue-600);
+  border-color: var(--nova-blue-600);
+  color: var(--nova-white);
+  border-radius: var(--nova-radius-sm);
+  text-decoration: none;
+  transition: background-color var(--nova-transition);
+}
+
+.nova-checkout-cta:hover {
+  background-color: var(--nova-blue-700);
+  border-color: var(--nova-blue-700);
+  color: var(--nova-white);
+}
