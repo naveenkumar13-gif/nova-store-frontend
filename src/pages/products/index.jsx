@@ -8,7 +8,6 @@ import FilterSidebar from './components/FilterSidebar';
 import SortSelect from '../../components/SortSelect';
 import ProductGrid from '../../components/ProductGrid';
 import Pagination from '../../components/Pagination';
-import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 import EmptyState from '../../components/EmptyState';
 import './products.css';
@@ -214,6 +213,7 @@ export default function ProductsPage() {
             minRating={minRating}
             onRatingChange={handleRatingChange}
             facets={facets}
+            isLoading={isLoading}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
           />
@@ -224,10 +224,16 @@ export default function ProductsPage() {
           <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
             <div className="d-flex align-items-baseline gap-2 flex-wrap">
               <h1 className="nova-shop-title">{headingLabel}</h1>
-              {!isLoading && !error && (
+              {isLoading ? (
                 <span className="nova-shop-count" role="status">
-                  ({total} {total === 1 ? 'Product' : 'Products'})
+                  (Loading...)
                 </span>
+              ) : (
+                !error && (
+                  <span className="nova-shop-count" role="status">
+                    ({total} {total === 1 ? 'Product' : 'Products'})
+                  </span>
+                )
               )}
             </div>
 
@@ -261,9 +267,7 @@ export default function ProductsPage() {
             </div>
           )}
 
-          {isLoading && <LoadingState count={6} label="Loading products..." />}
-
-          {!isLoading && error && (
+          {error && (
             <ErrorState
               title="Could not load products"
               message={error.message}
@@ -280,18 +284,23 @@ export default function ProductsPage() {
             />
           )}
 
-          {!isLoading && !error && items.length > 0 && (
+          {!error && (isLoading || items.length > 0) && (
             <>
               <ProductGrid
                 products={items}
+                isLoading={isLoading}
+                skeletonCount={PAGE_SIZE}
+                loadingLabel="Loading products..."
                 columnsClass="row-cols-1 row-cols-sm-2 row-cols-md-3"
                 showAddToCart
               />
-              <Pagination
-                page={activePage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-              />
+              {!isLoading && (
+                <Pagination
+                  page={activePage}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                />
+              )}
             </>
           )}
         </div>

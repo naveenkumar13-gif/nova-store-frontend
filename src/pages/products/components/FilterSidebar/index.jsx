@@ -42,6 +42,7 @@ export default function FilterSidebar({
   minRating,
   onRatingChange,
   facets,
+  isLoading = false,
   hasActiveFilters,
   onResetFilters,
 }) {
@@ -96,7 +97,11 @@ export default function FilterSidebar({
                   />
                   <span>{cat.label}</span>
                 </span>
-                <span className="nova-filter-count">({count})</span>
+                {isLoading ? (
+                  <span className="nova-filter-skeleton" style={{ width: '28px' }} aria-hidden="true" />
+                ) : (
+                  <span className="nova-filter-count">({count})</span>
+                )}
               </label>
             );
           })}
@@ -151,7 +156,16 @@ export default function FilterSidebar({
           <span>Brand</span>
         </div>
 
-        {brandFacets.length === 0 ? (
+        {isLoading ? (
+          <div className="d-flex flex-column gap-2" aria-hidden="true">
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <div className="d-flex justify-content-between align-items-center" key={idx}>
+                <span className="nova-filter-skeleton" style={{ width: '55%' }} />
+                <span className="nova-filter-skeleton" style={{ width: '26px' }} />
+              </div>
+            ))}
+          </div>
+        ) : brandFacets.length === 0 ? (
           <p className="small text-secondary mb-0">No brands available</p>
         ) : (
           <div>
@@ -182,23 +196,34 @@ export default function FilterSidebar({
           <span>Rating</span>
         </div>
 
-        <div>
-          {ratingFacets.map((facet) => {
-            const isActive = minRating === facet.threshold;
-            return (
-              <button
-                key={facet.threshold}
-                type="button"
-                className={`nova-rating-filter-btn ${isActive ? 'is-active' : ''}`}
-                aria-pressed={isActive}
-                onClick={() => onRatingChange(isActive ? 0 : facet.threshold)}
-              >
-                <RatingStarsRow threshold={facet.threshold} />
-                <span className="nova-filter-count">({facet.count})</span>
-              </button>
-            );
-          })}
-        </div>
+        {isLoading ? (
+          <div className="d-flex flex-column gap-2" aria-hidden="true">
+            {[4.5, 4, 3, 2].map((threshold) => (
+              <div className="d-flex justify-content-between align-items-center" key={threshold}>
+                <RatingStarsRow threshold={threshold} />
+                <span className="nova-filter-skeleton" style={{ width: '26px' }} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div>
+            {ratingFacets.map((facet) => {
+              const isActive = minRating === facet.threshold;
+              return (
+                <button
+                  key={facet.threshold}
+                  type="button"
+                  className={`nova-rating-filter-btn ${isActive ? 'is-active' : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => onRatingChange(isActive ? 0 : facet.threshold)}
+                >
+                  <RatingStarsRow threshold={facet.threshold} />
+                  <span className="nova-filter-count">({facet.count})</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </aside>
   );

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import SectionHeading from '../../../../components/SectionHeading';
 import ProductGrid from '../../../../components/ProductGrid';
-import LoadingState from '../../../../components/LoadingState';
 import ErrorState from '../../../../components/ErrorState';
 import EmptyState from '../../../../components/EmptyState';
 import './FeaturedProducts.css';
@@ -14,9 +13,7 @@ export default function FeaturedProducts({ products, isLoading, error, onRetry }
     <section className="nova-featured-section" aria-labelledby="featured-heading">
       <SectionHeading id="featured-heading" title="Featured Products" viewAllTo="/products" />
 
-      {isLoading && <LoadingState count={4} label="Loading featured products..." />}
-
-      {!isLoading && error && (
+      {error && (
         <ErrorState
           title="Could not load featured products"
           message={error.message}
@@ -35,7 +32,15 @@ export default function FeaturedProducts({ products, isLoading, error, onRetry }
         </EmptyState>
       )}
 
-      {!isLoading && !error && products.length > 0 && <ProductGrid products={products} />}
+      {!error && (isLoading || products.length > 0) && (
+        <ProductGrid
+          products={products}
+          isLoading={isLoading}
+          skeletonCount={4}
+          loadingLabel="Loading featured products..."
+          columnsClass="row-cols-1 row-cols-sm-2 row-cols-lg-4"
+        />
+      )}
     </section>
   );
 }

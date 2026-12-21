@@ -1,9 +1,16 @@
+import ProductGrid from '../ProductGrid';
 import './LoadingState.css';
 
 /**
  * Layout-sized loading skeletons for product grids and detail views.
  */
-export default function LoadingState({ variant = 'grid', count = 8, label = 'Loading products...' }) {
+export default function LoadingState({
+  variant = 'grid',
+  count = 8,
+  columnsClass = 'row-cols-1 row-cols-sm-2 row-cols-lg-4',
+  showAddToCart = false,
+  label = 'Loading products...',
+}) {
   if (variant === 'detail') {
     return (
       <div className="bg-white border rounded-3 p-4 shadow-sm" role="status" aria-label={label}>
@@ -25,23 +32,12 @@ export default function LoadingState({ variant = 'grid', count = 8, label = 'Loa
   }
 
   return (
-    <div role="status" aria-label={label}>
-      <span className="visually-hidden">{label}</span>
-      <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
-        {Array.from({ length: count }).map((_, index) => (
-          <div className="col" key={index}>
-            <div className="card nova-skeleton-card h-100">
-              <div className="nova-skeleton-block nova-skeleton-thumb" />
-              <div className="card-body d-flex flex-column gap-2">
-                <div className="nova-skeleton-block" style={{ height: '0.875rem', width: '40%' }} />
-                <div className="nova-skeleton-block" style={{ height: '1.125rem', width: '85%' }} />
-                <div className="nova-skeleton-block" style={{ height: '2.25rem', width: '100%' }} />
-                <div className="nova-skeleton-block mt-2" style={{ height: '1.5rem', width: '45%' }} />
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    <ProductGrid
+      isLoading
+      skeletonCount={count}
+      columnsClass={columnsClass}
+      showAddToCart={showAddToCart}
+      loadingLabel={label}
+    />
   );
 }
