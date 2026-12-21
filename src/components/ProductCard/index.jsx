@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../../utils/money';
 import { handleImageError } from '../../utils/productMapper';
+import { getCategoryLabel } from '../../config/categories';
 import './ProductCard.css';
 
 /**
@@ -23,7 +24,7 @@ export default function ProductCard({ product }) {
 
       <div className="card-body d-flex flex-column">
         <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
-          <span className="nova-product-category">{product.category}</span>
+          <span className="nova-product-category">{getCategoryLabel(product.category)}</span>
           {typeof product.rating === 'number' && (
             <span className="small text-secondary" aria-label={`Rated ${product.rating} out of 5`}>
               &#9733; {product.rating.toFixed(1)}

@@ -1,15 +1,12 @@
 import { httpClient, normalizeHttpError } from './httpClient';
 import { mapProduct, mapProductList } from '../utils/productMapper';
+import {
+  ALLOWED_CATEGORY_SLUGS,
+  getCategoryLabel,
+  isAllowedElectronicsCategory,
+} from '../config/categories';
 
 const DEFAULT_PAGE_SIZE = 12;
-
-const SORT_MAP = {
-  'price-asc': { sortBy: 'price', order: 'asc' },
-  'price-desc': { sortBy: 'price', order: 'desc' },
-  'name-asc': { sortBy: 'title', order: 'asc' },
-  'name-desc': { sortBy: 'title', order: 'desc' },
-  'rating-desc': { sortBy: 'rating', order: 'desc' },
-};
 
 function compareProducts(a, b, sortKey) {
   let cmp;
@@ -36,86 +33,92 @@ function compareProducts(a, b, sortKey) {
 }
 
 /**
- * Fetches all available category slugs from DummyJSON.
+ * Fetches available categories from DummyJSON and restricts them to
+ * the configured electronics categories in canonical order.
  */
 export async function getCategories({ signal } = {}) {
   try {
     const response = await httpClient.get('/products/category-list', { signal });
-    return Array.isArray(response.data) ? response.data : [];
+    const apiCategories = Array.isArray(response.data) ? response.data : [];
+    const allowedSet = new Set(
+      apiCategories.filter((slug) => isAllowedElectronicsCategory(slug))
+    );
+
+    if (allowedSet.size === 0) {
+      return [...ALLOWED_CATEGORY_SLUGS];
+    }
+
+    return ALLOWED_CATEGORY_SLUGS.filter((slug) => allowedSet.has(slug));
   } catch (error) {
     throw normalizeHttpError(error);
   }
 }
 
 /**
- * Fetches paginated, searchable, filterable, and sortable products.
- * Uses direct API pagination/sorting for simple queries, and full-set client-side
- * filtering + sorting with deterministic ID tie-breaking when combining search + category.
+ * Fetches electronics-only products and applies search, category filtering,
+ * deterministic sorting, and pagination across the full electronics dataset.
  */
 export async function getProducts(
   { q = '', category = '', sort = '', page = 1, pageSize = DEFAULT_PAGE_SIZE, signal } = {}
 ) {
   const trimmedQuery = q.trim();
-  const trimmedCategory = category.trim();
+  const trimmedCategory = category.trim().toLowerCase();
   const safePage = Math.max(1, Math.floor(Number(page) || 1));
   const safeLimit = Math.max(1, Math.floor(Number(pageSize) || DEFAULT_PAGE_SIZE));
-  const sortConfig = SORT_MAP[sort] || null;
+
+  if (trimmedCategory && !isAllowedElectronicsCategory(trimmedCategory)) {
+    return {
+      items: [],
+      total: 0,
+      skip: 0,
+      limit: safeLimit,
+      page: 1,
+      totalPages: 1,
+    };
+  }
 
   try {
-    // Combined search + category: fetch full category set, filter by query, sort, then slice.
-    if (trimmedQuery && trimmedCategory) {
-      const response = await httpClient.get(
-        `/products/category/${encodeURIComponent(trimmedCategory)}`,
-        { params: { limit: 0 }, signal }
-      );
-      const mapped = mapProductList(response.data);
-      const lowerQuery = trimmedQuery.toLowerCase();
+    const targetCategories = trimmedCategory ? [trimmedCategory] : ALLOWED_CATEGORY_SLUGS;
 
-      const filtered = mapped.items.filter(
-        (item) =>
-          item.name.toLowerCase().includes(lowerQuery) ||
-          item.description.toLowerCase().includes(lowerQuery) ||
-          (item.brand && item.brand.toLowerCase().includes(lowerQuery))
-      );
+    const responses = await Promise.all(
+      targetCategories.map((slug) =>
+        httpClient.get(`/products/category/${encodeURIComponent(slug)}`, {
+          params: { limit: 0 },
+          signal,
+        })
+      )
+    );
 
-      const sorted = sort ? [...filtered].sort((a, b) => compareProducts(a, b, sort)) : filtered;
-      const total = sorted.length;
-      const totalPages = Math.max(1, Math.ceil(total / safeLimit));
-      const clampedPage = Math.min(safePage, totalPages);
-      const skip = (clampedPage - 1) * safeLimit;
+    const electronicsItems = responses
+      .flatMap((res) => mapProductList(res.data).items)
+      .filter((item) => isAllowedElectronicsCategory(item.category));
 
-      return {
-        items: sorted.slice(skip, skip + safeLimit),
-        total,
-        skip,
-        limit: safeLimit,
-        page: clampedPage,
-        totalPages,
-      };
-    }
+    const filtered = trimmedQuery
+      ? electronicsItems.filter((item) => {
+          const lowerQuery = trimmedQuery.toLowerCase();
+          const categoryLabel = getCategoryLabel(item.category).toLowerCase();
+          return (
+            item.name.toLowerCase().includes(lowerQuery) ||
+            item.description.toLowerCase().includes(lowerQuery) ||
+            (item.brand && item.brand.toLowerCase().includes(lowerQuery)) ||
+            item.category.toLowerCase().includes(lowerQuery) ||
+            categoryLabel.includes(lowerQuery)
+          );
+        })
+      : electronicsItems;
 
-    const skip = (safePage - 1) * safeLimit;
-    const params = { limit: safeLimit, skip };
-    if (sortConfig) {
-      params.sortBy = sortConfig.sortBy;
-      params.order = sortConfig.order;
-    }
-
-    let endpoint = '/products';
-    if (trimmedCategory) {
-      endpoint = `/products/category/${encodeURIComponent(trimmedCategory)}`;
-    } else if (trimmedQuery) {
-      endpoint = '/products/search';
-      params.q = trimmedQuery;
-    }
-
-    const response = await httpClient.get(endpoint, { params, signal });
-    const mapped = mapProductList(response.data);
-    const totalPages = Math.max(1, Math.ceil(mapped.total / safeLimit));
+    const sorted = [...filtered].sort((a, b) => compareProducts(a, b, sort));
+    const total = sorted.length;
+    const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+    const clampedPage = Math.min(safePage, totalPages);
+    const skip = (clampedPage - 1) * safeLimit;
 
     return {
-      ...mapped,
-      page: Math.min(safePage, totalPages),
+      items: sorted.slice(skip, skip + safeLimit),
+      total,
+      skip,
+      limit: safeLimit,
+      page: clampedPage,
       totalPages,
     };
   } catch (error) {
@@ -124,7 +127,7 @@ export async function getProducts(
 }
 
 /**
- * Fetches a single product by ID. Validates that ID is a positive integer.
+ * Fetches a single product by ID and enforces the electronics-only restriction.
  */
 export async function getProductById(id, { signal } = {}) {
   const numericId = Number(id);
@@ -140,9 +143,9 @@ export async function getProductById(id, { signal } = {}) {
   try {
     const response = await httpClient.get(`/products/${numericId}`, { signal });
     const product = mapProduct(response.data);
-    if (!product) {
+    if (!product || !isAllowedElectronicsCategory(product.category)) {
       throw {
-        message: 'Product not found.',
+        message: 'Product not found in the NOVA STORE electronics catalog.',
         status: 404,
         code: 'NOT_FOUND',
         isAborted: false,
@@ -160,17 +163,27 @@ export async function getProductById(id, { signal } = {}) {
 /**
  * Fetches curated featured electronics for the Home page.
  */
-export async function getFeaturedElectronics(categories = ['smartphones', 'laptops'], { limitPerCategory = 2, signal } = {}) {
+export async function getFeaturedElectronics(
+  categories = ALLOWED_CATEGORY_SLUGS,
+  { limitPerCategory = 1, signal } = {}
+) {
+  const allowedTargets = categories.filter((slug) => isAllowedElectronicsCategory(slug));
+  if (allowedTargets.length === 0) {
+    return [];
+  }
+
   try {
-    const requests = categories.map((cat) =>
-      httpClient.get(`/products/category/${encodeURIComponent(cat)}`, {
-        params: { limit: limitPerCategory },
-        signal,
-      })
+    const responses = await Promise.all(
+      allowedTargets.map((cat) =>
+        httpClient.get(`/products/category/${encodeURIComponent(cat)}`, {
+          params: { limit: limitPerCategory },
+          signal,
+        })
+      )
     );
-    const responses = await Promise.all(requests);
-    const items = responses.flatMap((res) => mapProductList(res.data).items);
-    return items;
+    return responses
+      .flatMap((res) => mapProductList(res.data).items)
+      .filter((item) => isAllowedElectronicsCategory(item.category));
   } catch (error) {
     throw normalizeHttpError(error);
   }

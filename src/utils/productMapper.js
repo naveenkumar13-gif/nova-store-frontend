@@ -42,6 +42,7 @@ export function mapProduct(raw) {
     stock: Number.isFinite(Number(raw.stock)) ? Math.max(0, Math.floor(Number(raw.stock))) : 0,
     thumbnail,
     images: images.length > 0 ? images : [thumbnail],
+    source: 'api',
   };
 }
 

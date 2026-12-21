@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useProduct } from '../../hooks/useProduct';
 import { formatCurrency } from '../../utils/money';
 import { handleImageError } from '../../utils/productMapper';
+import { getCategoryLabel } from '../../config/categories';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 import './product-details.css';
@@ -91,7 +92,7 @@ function ProductDetailsContent({ product }) {
                 to={`/products?category=${encodeURIComponent(product.category)}`}
                 className="badge text-bg-primary text-decoration-none text-uppercase"
               >
-                {product.category}
+                {getCategoryLabel(product.category)}
               </Link>
               {product.brand && (
                 <span className="badge text-bg-light border text-secondary">

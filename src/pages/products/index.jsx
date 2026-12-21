@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
+import { getCategoryLabel } from '../../config/categories';
 import SearchBar from '../../components/SearchBar';
 import CategoryFilter from '../../components/CategoryFilter';
 import SortSelect from '../../components/SortSelect';
@@ -169,7 +170,9 @@ export default function ProductsPage() {
           <div className="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top">
             <span className="small text-secondary fw-semibold">Active filters:</span>
             {q && <span className="nova-filter-chip">Search: &ldquo;{q}&rdquo;</span>}
-            {category && <span className="nova-filter-chip">Category: {category}</span>}
+            {category && (
+              <span className="nova-filter-chip">Category: {getCategoryLabel(category)}</span>
+            )}
             {sort && <span className="nova-filter-chip">Sort: {sort}</span>}
           </div>
         )}

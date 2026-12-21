@@ -1,7 +1,11 @@
+import { ALLOWED_CATEGORY_SLUGS, getCategoryLabel } from '../../config/categories';
+
 /**
- * Accessible category select filter.
+ * Accessible category select filter restricted to electronics categories.
  */
-export default function CategoryFilter({ categories = [], value, onChange }) {
+export default function CategoryFilter({ categories = ALLOWED_CATEGORY_SLUGS, value, onChange }) {
+  const options = categories.length > 0 ? categories : ALLOWED_CATEGORY_SLUGS;
+
   return (
     <div className="w-100">
       <label htmlFor="catalog-category" className="form-label small fw-semibold mb-1">
@@ -13,10 +17,10 @@ export default function CategoryFilter({ categories = [], value, onChange }) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
-        <option value="">All Categories</option>
-        {categories.map((slug) => (
+        <option value="">All Electronics</option>
+        {options.map((slug) => (
           <option key={slug} value={slug}>
-            {slug.replace(/-/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase())}
+            {getCategoryLabel(slug)}
           </option>
         ))}
       </select>
