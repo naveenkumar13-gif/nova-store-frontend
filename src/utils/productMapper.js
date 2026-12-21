@@ -27,7 +27,19 @@ export function mapProduct(raw) {
       : FALLBACK_PRODUCT_IMAGE;
 
   const images = Array.isArray(raw.images)
-    ? raw.images.filter((src) => typeof src === 'string' && src.trim().length > 0)
+    ? Array.from(
+        new Set(raw.images.filter((src) => typeof src === 'string' && src.trim().length > 0))
+      )
+    : [];
+
+  const reviews = Array.isArray(raw.reviews)
+    ? raw.reviews.map((rev, idx) => ({
+        id: rev.id || idx + 1,
+        author: rev.reviewerName || rev.author || 'Verified Buyer',
+        rating: Number.isFinite(Number(rev.rating)) ? Number(rev.rating) : 5,
+        comment: typeof rev.comment === 'string' ? rev.comment : '',
+        date: typeof rev.date === 'string' ? rev.date : '',
+      }))
     : [];
 
   return {
@@ -42,6 +54,7 @@ export function mapProduct(raw) {
     stock: Number.isFinite(Number(raw.stock)) ? Math.max(0, Math.floor(Number(raw.stock))) : 0,
     thumbnail,
     images: images.length > 0 ? images : [thumbnail],
+    reviews,
     source: 'api',
   };
 }

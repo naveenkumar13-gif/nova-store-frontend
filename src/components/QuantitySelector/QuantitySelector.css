@@ -1,0 +1,42 @@
+.nova-qty-selector {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--nova-border-strong);
+  border-radius: var(--nova-radius-sm);
+  background-color: var(--nova-white);
+  overflow: hidden;
+}
+
+.nova-qty-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background-color: transparent;
+  color: var(--nova-text-primary);
+  font-size: 1.1rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--nova-transition);
+}
+
+.nova-qty-btn:hover:not(:disabled) {
+  background-color: var(--nova-blue-50);
+  color: var(--nova-blue-600);
+}
+
+.nova-qty-btn:disabled {
+  color: var(--nova-text-muted);
+  cursor: not-allowed;
+}
+
+.nova-qty-value {
+  min-width: 36px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--nova-text-primary);
+  user-select: none;
+}

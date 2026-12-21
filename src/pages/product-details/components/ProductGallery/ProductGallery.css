@@ -1,0 +1,106 @@
+.nova-gallery-wrap {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.85rem;
+}
+
+@media (min-width: 768px) {
+  .nova-gallery-wrap {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.nova-gallery-thumbs {
+  display: flex;
+  flex-direction: row;
+  gap: 0.65rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+}
+
+@media (min-width: 768px) {
+  .nova-gallery-thumbs {
+    flex-direction: column;
+    overflow-x: visible;
+    padding-bottom: 0;
+    flex-shrink: 0;
+  }
+}
+
+.nova-gallery-thumb-btn {
+  width: 68px;
+  height: 68px;
+  padding: 0.3rem;
+  background-color: var(--nova-card-subtle);
+  border: 1.5px solid var(--nova-border);
+  border-radius: var(--nova-radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color var(--nova-transition), box-shadow var(--nova-transition);
+}
+
+.nova-gallery-thumb-btn:hover {
+  border-color: var(--nova-blue-600);
+}
+
+.nova-gallery-thumb-btn.is-active {
+  border: 2px solid var(--nova-blue-600);
+  box-shadow: 0 0 0 2px rgba(13, 91, 255, 0.12);
+}
+
+.nova-gallery-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nova-gallery-main {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  aspect-ratio: 4 / 3.6;
+  background-color: var(--nova-card-subtle);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  overflow: hidden;
+}
+
+.nova-gallery-main-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nova-gallery-wishlist {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--nova-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--nova-shadow-sm);
+  transition: color var(--nova-transition), transform var(--nova-transition);
+}
+
+.nova-gallery-wishlist:hover {
+  color: var(--nova-blue-600);
+  transform: scale(1.06);
+}
+
+.nova-gallery-wishlist.is-wishlisted {
+  color: var(--nova-danger);
+}

@@ -8,6 +8,9 @@ import {
   isAllowedElectronicsCategory,
 } from '../config/categories';
 import iphoneImg from '../assets/products/iphone-15.jpg';
+import iphoneSideImg from '../assets/products/iphone-15-side.svg';
+import iphoneEdgeImg from '../assets/products/iphone-15-edge.svg';
+import iphoneCameraImg from '../assets/products/iphone-15-camera.svg';
 import samsungS24Img from '../assets/products/samsung-s24.svg';
 import oneplus12Img from '../assets/products/oneplus-12.svg';
 import xiaomi14Img from '../assets/products/xiaomi-14.jpg';
@@ -33,18 +36,62 @@ const CURATED_CATALOG_PRODUCTS = [
     id: 9001,
     name: 'iPhone 15',
     description:
-      '6.1-inch Super Retina XDR display, 48MP main camera, A16 Bionic chip, and USB-C connectivity.',
+      'The iPhone 15 brings a stunning design, powerful A16 Bionic chip and an advanced 48 MP camera system. It delivers an exceptional performance, all-day battery life and a seamless iOS experience.',
     category: 'smartphones',
     brand: 'Apple',
     price: 79900,
+    originalPrice: 89900,
+    discountPercent: 11,
     currency: 'INR',
     rating: 4.8,
-    reviewCount: 1200,
+    reviewCount: 1245,
     reviewCountLabel: '1.2k',
     popularity: 99,
     stock: 18,
     thumbnail: iphoneImg,
-    images: [iphoneImg],
+    images: [iphoneImg, iphoneSideImg, iphoneEdgeImg, iphoneCameraImg],
+    highlights: [
+      '6.1-inch Super Retina XDR display',
+      'A16 Bionic chip for powerful performance',
+      '48 MP dual camera system',
+      'All-day battery life',
+      'iOS with the latest features',
+    ],
+    colors: [
+      { name: 'Blue', hex: '#bfd4ff', image: iphoneImg },
+      { name: 'Black', hex: '#111827' },
+      { name: 'Pink', hex: '#fce7f3' },
+      { name: 'Silver', hex: '#f3f4f6' },
+      { name: 'Lavender', hex: '#dfe4f2' },
+    ],
+    variants: [
+      { storage: '128 GB', price: 79900, originalPrice: 89900, discountPercent: 11, stock: 18 },
+      { storage: '256 GB', price: 89900, originalPrice: 99900, discountPercent: 10, stock: 12 },
+      { storage: '512 GB', price: 109900, originalPrice: 119900, discountPercent: 8, stock: 7 },
+    ],
+    specifications: [
+      { label: 'Display', value: '6.1-inch Super Retina XDR OLED' },
+      { label: 'Processor', value: 'Apple A16 Bionic (6-core CPU)' },
+      { label: 'Rear Camera', value: '48 MP Main + 12 MP Ultra Wide' },
+      { label: 'Connector', value: 'USB-C' },
+      { label: 'Operating System', value: 'iOS' },
+    ],
+    reviews: [
+      {
+        id: 'rev-1',
+        author: 'Aarav M.',
+        rating: 5,
+        comment: 'Crisp display, great 48 MP camera quality, and reliable all-day battery.',
+        date: '2026-10-14',
+      },
+      {
+        id: 'rev-2',
+        author: 'Priya S.',
+        rating: 5,
+        comment: 'USB-C makes charging so convenient and performance is super smooth.',
+        date: '2026-11-02',
+      },
+    ],
     source: 'mock',
   },
   {
@@ -145,6 +192,8 @@ const CURATED_CATALOG_PRODUCTS = [
     category: 'laptops',
     brand: 'Apple',
     price: 99900,
+    originalPrice: 114900,
+    discountPercent: 13,
     currency: 'INR',
     rating: 4.7,
     reviewCount: 856,
@@ -153,6 +202,28 @@ const CURATED_CATALOG_PRODUCTS = [
     stock: 12,
     thumbnail: macbookImg,
     images: [macbookImg],
+    highlights: [
+      '13.6-inch Liquid Retina display',
+      'Apple M2 8-core CPU and 8-core GPU',
+      'Silent fanless aluminum unibody',
+      'Up to 18 hours of battery life',
+    ],
+    colors: [
+      { name: 'Silver', hex: '#e2e8f0' },
+      { name: 'Space Grey', hex: '#475569' },
+      { name: 'Midnight', hex: '#0f172a' },
+    ],
+    variants: [
+      { storage: '256 GB', price: 99900, originalPrice: 114900, discountPercent: 13, stock: 12 },
+      { storage: '512 GB', price: 119900, originalPrice: 134900, discountPercent: 11, stock: 6 },
+    ],
+    specifications: [
+      { label: 'Display', value: '13.6-inch Liquid Retina (2560 x 1664)' },
+      { label: 'Chip', value: 'Apple M2' },
+      { label: 'Memory', value: '8 GB Unified Memory' },
+      { label: 'Weight', value: '1.24 kg' },
+    ],
+    reviews: [],
     source: 'mock',
   },
   {
@@ -255,7 +326,7 @@ function normalizeApiItemToInr(item) {
     category: resolvedCategory,
     price: inrPrice,
     currency: 'INR',
-    reviewCount,
+    reviewCount: item.reviews?.length || reviewCount,
     reviewCountLabel: reviewCount >= 1000 ? `${(reviewCount / 1000).toFixed(1)}k` : String(reviewCount),
     popularity: Math.round((item.rating || 4.0) * 18),
   };

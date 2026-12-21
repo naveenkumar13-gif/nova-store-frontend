@@ -3,19 +3,21 @@ import { Link } from 'react-router-dom';
 import { formatCurrency } from '../../utils/money';
 import { handleImageError } from '../../utils/productMapper';
 import { useCart } from '../../hooks/useCart';
+import { useWishlist } from '../../hooks/useWishlist';
 import { CartIcon, HeartIcon } from '../Icons';
 import Rating from '../Rating';
 import './ProductCard.css';
 
 /**
- * Reusable storefront product card with wishlist heart, thumbnail, title, price, rating,
+ * Reusable storefront product card with shared wishlist heart, thumbnail, title, price, rating,
  * and optional full-width Add to Cart button.
  */
 export default function ProductCard({ product, showAddToCart = false }) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const { addItem } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
 
+  const wishlisted = isWishlisted(product.id);
   const isOutOfStock = product.stock <= 0;
 
   const handleAddToCart = () => {
@@ -28,14 +30,14 @@ export default function ProductCard({ product, showAddToCart = false }) {
     <article className="card nova-product-card h-100">
       <button
         type="button"
-        className={`nova-wishlist-btn ${isWishlisted ? 'is-wishlisted' : ''}`}
-        aria-pressed={isWishlisted}
+        className={`nova-wishlist-btn ${wishlisted ? 'is-wishlisted' : ''}`}
+        aria-pressed={wishlisted}
         aria-label={
-          isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`
+          wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`
         }
-        onClick={() => setIsWishlisted((prev) => !prev)}
+        onClick={() => toggleWishlist(product.id)}
       >
-        <HeartIcon size={17} filled={isWishlisted} />
+        <HeartIcon size={17} filled={wishlisted} />
       </button>
 
       <Link to={`/products/${product.id}`} className="nova-product-media" tabIndex={-1}>

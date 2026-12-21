@@ -1,180 +1,253 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useProduct } from '../../hooks/useProduct';
+import { useCart } from '../../hooks/useCart';
+import { useWishlist } from '../../hooks/useWishlist';
 import { formatCurrency } from '../../utils/money';
-import { handleImageError } from '../../utils/productMapper';
 import { getCategoryLabel } from '../../config/categories';
+import { CartIcon, StarIcon } from '../../components/Icons';
+import QuantitySelector from '../../components/QuantitySelector';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
+import ProductGallery from './components/ProductGallery';
+import VariantSelectors from './components/VariantSelectors';
+import ProductTabs from './components/ProductTabs';
 import './product-details.css';
 
+function ProductRatingRow({ rating, reviewCount }) {
+  if (typeof rating !== 'number') {
+    return null;
+  }
+  const fullStars = Math.round(rating);
+  const formattedCount = new Intl.NumberFormat('en-US').format(reviewCount ?? 0);
+
+  return (
+    <div
+      className="d-flex align-items-center gap-2 flex-wrap"
+      aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${formattedCount} reviews`}
+    >
+      <div className="d-inline-flex align-items-center gap-1">
+        {Array.from({ length: 5 }).map((_, idx) => (
+          <span
+            key={idx}
+            style={{
+              color: idx < fullStars ? 'var(--nova-star-color)' : '#cbd5e1',
+              display: 'inline-flex',
+            }}
+          >
+            <StarIcon size={17} />
+          </span>
+        ))}
+      </div>
+      <span className="small fw-semibold text-dark">
+        {rating.toFixed(1)}{' '}
+        <span className="text-secondary fw-normal">({formattedCount} Reviews)</span>
+      </span>
+    </div>
+  );
+}
+
 function ProductDetailsContent({ product }) {
+  const navigate = useNavigate();
+  const { addItem, buyNowItem } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
+
+  const initialColor = product.colors?.[0] || null;
+  const initialVariant = product.variants?.[0] || null;
+
   const [selectedImage, setSelectedImage] = useState(
     () => product.images?.[0] || product.thumbnail
   );
-  const [quantity, setQuantity] = useState(() => (product.stock > 0 ? 1 : 0));
+  const [selectedColor, setSelectedColor] = useState(initialColor);
+  const [selectedVariant, setSelectedVariant] = useState(initialVariant);
+  const [quantity, setQuantity] = useState(() => {
+    const stock = initialVariant?.stock ?? product.stock;
+    return stock > 0 ? 1 : 0;
+  });
   const [cartNotice, setCartNotice] = useState('');
 
-  const isOutOfStock = product.stock <= 0;
-  const activeImage = selectedImage || product.thumbnail;
+  const activePrice = selectedVariant?.price ?? product.price;
+  const activeOriginalPrice = selectedVariant?.originalPrice ?? product.originalPrice;
+  const activeDiscount = selectedVariant?.discountPercent ?? product.discountPercent;
+  const activeStock = selectedVariant?.stock ?? product.stock;
+  const isOutOfStock = activeStock <= 0;
 
-  const handleQuantityChange = (event) => {
-    const parsed = Math.floor(Number(event.target.value) || 1);
-    const clamped = Math.max(1, Math.min(product.stock, parsed));
-    setQuantity(clamped);
+  const displayTitle = selectedVariant?.storage
+    ? `${product.name} (${selectedVariant.storage})`
+    : product.name;
+
+  const wishlisted = isWishlisted(product.id);
+  const categoryLabel = getCategoryLabel(product.category);
+
+  const handleSelectColor = (color) => {
+    setSelectedColor(color);
+    if (color.image) {
+      setSelectedImage(color.image);
+    }
+    setCartNotice('');
   };
 
-  const handleAddToCartPlaceholder = () => {
-    setCartNotice(
-      `Selected ${quantity} × ${product.name}. Persistent cart actions will be connected in Phase 3.`
-    );
+  const handleSelectStorage = (variant) => {
+    setSelectedVariant(variant);
+    setQuantity((prev) => {
+      if (variant.stock <= 0) return 0;
+      return Math.max(1, Math.min(variant.stock, prev || 1));
+    });
+    setCartNotice('');
+  };
+
+  const buildActiveVariantPayload = () => ({
+    color: selectedColor?.name || null,
+    storage: selectedVariant?.storage || null,
+    price: activePrice,
+    stock: activeStock,
+    image: selectedImage || product.thumbnail,
+  });
+
+  const handleAddToCart = () => {
+    if (isOutOfStock) return;
+    addItem(product, quantity, buildActiveVariantPayload());
+    const variantParts = [selectedColor?.name, selectedVariant?.storage].filter(Boolean);
+    const suffix = variantParts.length > 0 ? ` (${variantParts.join(', ')})` : '';
+    setCartNotice(`Added ${quantity} × ${product.name}${suffix} to your cart.`);
+  };
+
+  const handleBuyNow = () => {
+    if (isOutOfStock) return;
+    buyNowItem(product, quantity, buildActiveVariantPayload());
+    navigate('/checkout');
   };
 
   return (
-    <div className="d-flex flex-column gap-4">
-      <nav aria-label="Breadcrumb">
-        <ol className="breadcrumb small mb-0">
-          <li className="breadcrumb-item">
-            <Link to="/">Home</Link>
-          </li>
-          <li className="breadcrumb-item">
-            <Link to="/products">Products</Link>
-          </li>
-          <li className="breadcrumb-item active" aria-current="page">
-            {product.name}
-          </li>
-        </ol>
+    <div className="d-flex flex-column gap-3">
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="nova-detail-breadcrumb">
+        <Link to="/">Home</Link>
+        <span className="mx-2" aria-hidden="true">
+          &rsaquo;
+        </span>
+        <Link to={`/products?category=${encodeURIComponent(product.category)}`}>
+          {categoryLabel}
+        </Link>
+        <span className="mx-2" aria-hidden="true">
+          &rsaquo;
+        </span>
+        <span className="fw-semibold text-dark">{product.name}</span>
       </nav>
 
-      <article className="card nova-detail-card">
-        <div className="card-body p-3 p-md-4 p-lg-5">
-        <div className="row g-4 align-items-start">
-          {/* Gallery */}
-          <div className="col-12 col-md-6">
-            <div className="nova-detail-main-media mb-3">
-              <img
-                src={activeImage}
-                alt={product.name}
-                className="nova-detail-main-img"
-                onError={handleImageError}
-              />
-            </div>
+      {/* Two-column layout */}
+      <div className="row g-4 g-lg-5 align-items-start mt-1">
+        {/* Left column: Gallery + Tabs */}
+        <div className="col-12 col-lg-6">
+          <ProductGallery
+            images={product.images || [product.thumbnail]}
+            activeImage={selectedImage || product.thumbnail}
+            onSelectImage={setSelectedImage}
+            productName={product.name}
+            isWishlisted={wishlisted}
+            onToggleWishlist={() => toggleWishlist(product.id)}
+          />
 
-            {product.images && product.images.length > 1 && (
-              <div className="d-flex flex-wrap gap-2" role="group" aria-label="Product gallery">
-                {product.images.map((imgUrl, index) => (
-                  <button
-                    key={`${imgUrl}-${index}`}
-                    type="button"
-                    className={`nova-detail-thumb-btn ${
-                      activeImage === imgUrl ? 'active' : ''
-                    }`}
-                    aria-label={`View image ${index + 1} of ${product.name}`}
-                    aria-pressed={activeImage === imgUrl}
-                    onClick={() => setSelectedImage(imgUrl)}
-                  >
-                    <img
-                      src={imgUrl}
-                      alt=""
-                      className="nova-detail-thumb-img"
-                      onError={handleImageError}
-                    />
-                  </button>
-                ))}
-              </div>
+          <ProductTabs product={product} />
+        </div>
+
+        {/* Right column: Product info & actions */}
+        <div className="col-12 col-lg-6 d-flex flex-column gap-3">
+          <div>
+            <h1 className="nova-detail-title mb-2">{displayTitle}</h1>
+            <ProductRatingRow
+              rating={product.rating}
+              reviewCount={product.reviewCount ?? product.reviews?.length ?? 0}
+            />
+          </div>
+
+          <div className="d-flex align-items-center flex-wrap gap-2">
+            <span className="nova-detail-price">
+              {formatCurrency(activePrice, product.currency)}
+            </span>
+            {activeOriginalPrice && activeOriginalPrice > activePrice && (
+              <span className="nova-detail-original-price">
+                {formatCurrency(activeOriginalPrice, product.currency)}
+              </span>
+            )}
+            {activeDiscount > 0 && (
+              <span className="nova-discount-badge">{activeDiscount}% OFF</span>
             )}
           </div>
 
-          {/* Product Info */}
-          <div className="col-12 col-md-6 d-flex flex-column gap-3">
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <Link
-                to={`/products?category=${encodeURIComponent(product.category)}`}
-                className="badge text-bg-primary text-decoration-none text-uppercase"
-              >
-                {getCategoryLabel(product.category)}
-              </Link>
-              {product.brand && (
-                <span className="badge text-bg-light border text-secondary">
-                  {product.brand}
-                </span>
-              )}
-              {typeof product.rating === 'number' && (
-                <span
-                  className="small fw-semibold text-secondary ms-auto"
-                  aria-label={`Rated ${product.rating} out of 5`}
-                >
-                  &#9733; {product.rating.toFixed(1)} / 5
-                </span>
-              )}
-            </div>
+          {product.highlights && product.highlights.length > 0 && (
+            <ul className="nova-highlights-list">
+              {product.highlights.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          )}
 
-            <h1 className="h2 fw-bold mb-0">{product.name}</h1>
+          <VariantSelectors
+            colors={product.colors}
+            selectedColor={selectedColor}
+            onSelectColor={handleSelectColor}
+            variants={product.variants}
+            selectedStorage={selectedVariant?.storage}
+            onSelectStorage={handleSelectStorage}
+          />
 
-            <div className="d-flex align-items-baseline gap-3">
-              <span className="nova-detail-price">
-                {formatCurrency(product.price, product.currency)}
-              </span>
+          <div>
+            <div className="small fw-bold text-dark mb-2">
+              Quantity:{' '}
               <span
-                className={`small fw-semibold ${isOutOfStock ? 'text-danger' : 'text-success'}`}
+                className={`fw-semibold ms-1 ${isOutOfStock ? 'text-danger' : 'text-success'}`}
               >
-                {isOutOfStock ? 'Out of stock' : `In stock (${product.stock} available)`}
+                {isOutOfStock ? '(Out of stock)' : `(${activeStock} available)`}
               </span>
             </div>
+            <QuantitySelector
+              value={quantity}
+              min={1}
+              max={activeStock}
+              disabled={isOutOfStock}
+              onChange={setQuantity}
+            />
+          </div>
 
-            {product.description && (
-              <p className="text-secondary mb-0">{product.description}</p>
-            )}
+          <div className="d-flex flex-wrap gap-3 pt-1">
+            <button
+              type="button"
+              className="btn nova-detail-add-btn"
+              disabled={isOutOfStock}
+              onClick={handleAddToCart}
+            >
+              <CartIcon size={18} />
+              <span>{isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</span>
+            </button>
 
-            <hr className="my-1" />
+            <button
+              type="button"
+              className="btn nova-detail-buy-btn"
+              disabled={isOutOfStock}
+              onClick={handleBuyNow}
+            >
+              Buy Now
+            </button>
+          </div>
 
-            <div className="d-flex flex-wrap align-items-end gap-3">
-              <div>
-                <label htmlFor="detail-quantity" className="form-label small fw-semibold mb-1">
-                  Quantity
-                </label>
-                <input
-                  id="detail-quantity"
-                  type="number"
-                  className="form-control"
-                  style={{ width: '96px' }}
-                  min={isOutOfStock ? 0 : 1}
-                  max={product.stock}
-                  value={quantity}
-                  disabled={isOutOfStock}
-                  onChange={handleQuantityChange}
-                />
-              </div>
-
-              <button
-                type="button"
-                className="btn btn-nova-primary px-4"
-                disabled={isOutOfStock}
-                onClick={handleAddToCartPlaceholder}
-              >
-                {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
-              </button>
-
-              <Link to="/products" className="btn btn-nova-outline">
-                &larr; Back to Catalog
+          {cartNotice && (
+            <div className="alert alert-success py-2 px-3 small mb-0" role="status">
+              {cartNotice}{' '}
+              <Link to="/cart" className="fw-semibold alert-link">
+                View Cart
               </Link>
             </div>
-
-            {cartNotice && (
-              <div className="alert alert-info py-2 px-3 small mb-0" role="status">
-                {cartNotice}
-              </div>
-            )}
-          </div>
+          )}
         </div>
-        </div>
-      </article>
+      </div>
     </div>
   );
 }
 
 /**
- * Product details page displaying gallery, metadata, stock availability, and quantity selector.
+ * Product details page supporting /products/:id with loading skeleton,
+ * not-found handling, and network retry.
  */
 export default function ProductDetailsPage() {
   const { id } = useParams();
@@ -191,13 +264,13 @@ export default function ProductDetailsPage() {
         title={isMissing ? 'Product not found' : 'Unable to load product'}
         message={
           isMissing
-            ? 'The product you are looking for does not exist or the ID is invalid.'
+            ? 'The product you are looking for does not exist or is not in the electronics catalog.'
             : error.message
         }
         onRetry={isMissing ? undefined : retry}
       >
         <Link to="/products" className="btn btn-nova-outline btn-sm">
-          &larr; Back to Catalog
+          &larr; Back to Shop
         </Link>
       </ErrorState>
     );

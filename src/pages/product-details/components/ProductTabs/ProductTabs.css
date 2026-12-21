@@ -1,0 +1,36 @@
+.nova-tabs-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--nova-border);
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+
+.nova-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 0.6rem 0.1rem;
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: var(--nova-text-secondary);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--nova-transition), border-color var(--nova-transition);
+}
+
+.nova-tab-btn:hover {
+  color: var(--nova-blue-600);
+}
+
+.nova-tab-btn.is-active {
+  color: var(--nova-blue-600);
+  border-bottom-color: var(--nova-blue-600);
+}
+
+.nova-tab-panel {
+  font-size: 0.925rem;
+  color: var(--nova-text-secondary);
+  line-height: 1.6;
+}
