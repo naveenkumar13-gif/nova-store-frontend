@@ -46,10 +46,10 @@ export default function Header({ cartCount = 0 }) {
             <Link
               to="/cart"
               className="nova-cart-link"
-              aria-label={`Shopping cart with ${cartCount} items`}
+              aria-label={`Shopping cart (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
             >
               <CartIcon size={21} />
-             {cartCount > 0 && (
+              {cartCount > 0 && (
                 <span className="nova-cart-count-badge">{cartCount}</span>
               )}
             </Link>

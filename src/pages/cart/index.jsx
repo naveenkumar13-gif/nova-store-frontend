@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../../hooks/useCart';
-import { ArrowRightIcon } from '../../components/Icons';
+import { ArrowRightIcon, CartIcon } from '../../components/Icons';
 import EmptyState from '../../components/EmptyState';
 import CartItemList from './components/CartItemList';
 import CouponForm from './components/CouponForm';
@@ -52,10 +52,11 @@ export default function CartPage() {
       {items.length === 0 ? (
         <div className="py-3">
           <EmptyState
+            icon={<CartIcon size={32} />}
             title="Your cart is empty"
-            message="Looks like you haven't added any electronics to your cart yet."
+            message="Looks like you haven't added any electronics to your cart yet. Explore our catalog to find your next favorite device."
           >
-            <Link to="/products" className="btn btn-nova-primary btn-sm">
+            <Link to="/products" className="btn btn-nova-primary px-4 py-2 fw-semibold">
               Continue Shopping
             </Link>
           </EmptyState>

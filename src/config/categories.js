@@ -14,6 +14,11 @@ export const ELECTRONICS_CATEGORIES = [
     description: 'Ultrabooks, developer workstations, and portable power.',
   },
   {
+    slug: 'tablets',
+    label: 'Tablets',
+    description: 'Slim displays for reading, sketching, and on-the-go productivity.',
+  },
+  {
     slug: 'audio',
     label: 'Audio',
     description: 'Wireless headphones, earbuds, and studio sound gear.',
@@ -37,22 +42,9 @@ export const DUMMYJSON_ELECTRONICS_SLUGS = [
   'mobile-accessories',
 ];
 
-export const ALLOWED_CATEGORY_SLUGS = [
-  ...ELECTRONICS_CATEGORIES.map((cat) => cat.slug),
-  'tablets',
-];
+export const ALLOWED_CATEGORY_SLUGS = ELECTRONICS_CATEGORIES.map((cat) => cat.slug);
 
-const CATEGORY_MAP = new Map([
-  ...ELECTRONICS_CATEGORIES.map((cat) => [cat.slug, cat]),
-  [
-    'tablets',
-    {
-      slug: 'tablets',
-      label: 'Tablets',
-      description: 'Slim displays for reading, sketching, and on-the-go productivity.',
-    },
-  ],
-]);
+const CATEGORY_MAP = new Map(ELECTRONICS_CATEGORIES.map((cat) => [cat.slug, cat]));
 
 /**
  * Returns true if the given category slug is in the allowed electronics list.
