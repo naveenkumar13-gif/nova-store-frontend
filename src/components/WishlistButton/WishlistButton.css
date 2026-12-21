@@ -1,0 +1,49 @@
+.nova-wishlist-anim-btn {
+  overflow: visible;
+}
+
+.nova-wishlist-anim-btn.is-wishlisted {
+  color: #f91880;
+}
+
+.nova-wishlist-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.nova-x-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border-style: solid;
+  border-color: #f91880;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nova-x-particle-group {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.nova-x-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  margin-left: -2.5px;
+  border-radius: 999px;
+}
+
+.nova-x-dot-sm {
+  width: 3.5px;
+  height: 3.5px;
+  margin-top: -1.75px;
+  margin-left: -1.75px;
+}

@@ -18,7 +18,7 @@ function formatRatingValue(rating) {
   if (typeof rating !== 'number' || !Number.isFinite(rating)) {
     return '';
   }
-  return rating % 1 === 0 ? rating.toFixed(1) : String(Number(rating.toFixed(2)));
+  return rating.toFixed(1);
 }
 
 function ProductRatingRow({ rating, reviewCount }) {

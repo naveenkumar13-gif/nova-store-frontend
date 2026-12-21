@@ -9,7 +9,7 @@ export default function Rating({ value, reviewCountLabel }) {
     return null;
   }
 
-  const formattedValue = value % 1 === 0 ? value.toFixed(1) : String(Number(value.toFixed(2)));
+  const formattedValue = value.toFixed(1);
 
   return (
     <div

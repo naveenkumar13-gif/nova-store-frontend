@@ -4,7 +4,8 @@ import { formatCurrency } from '../../utils/money';
 import { handleImageError } from '../../utils/productMapper';
 import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
-import { CartIcon, HeartIcon } from '../Icons';
+import { CartIcon } from '../Icons';
+import WishlistButton from '../WishlistButton';
 import Rating from '../Rating';
 import './ProductCard.css';
 
@@ -35,17 +36,15 @@ export default function ProductCard({ product, showAddToCart = false }) {
 
   return (
     <article className="card nova-product-card h-100">
-      <button
-        type="button"
-        className={`nova-wishlist-btn ${wishlisted ? 'is-wishlisted' : ''}`}
-        aria-pressed={wishlisted}
-        aria-label={
+      <WishlistButton
+        className="nova-wishlist-btn"
+        isWishlisted={wishlisted}
+        onToggle={() => toggleWishlist(product.id)}
+        ariaLabel={
           wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`
         }
-        onClick={() => toggleWishlist(product.id)}
-      >
-        <HeartIcon size={17} filled={wishlisted} />
-      </button>
+        size={17}
+      />
 
       <Link to={`/products/${product.id}`} className="nova-product-media" tabIndex={-1}>
         <img

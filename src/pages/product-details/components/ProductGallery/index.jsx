@@ -1,5 +1,5 @@
 import { handleImageError } from '../../../../utils/productMapper';
-import { HeartIcon } from '../../../../components/Icons';
+import WishlistButton from '../../../../components/WishlistButton';
 import './ProductGallery.css';
 
 /**
@@ -44,17 +44,15 @@ export default function ProductGallery({
       )}
 
       <div className="nova-gallery-main">
-        <button
-          type="button"
-          className={`nova-gallery-wishlist ${isWishlisted ? 'is-wishlisted' : ''}`}
-          aria-pressed={isWishlisted}
-          aria-label={
+        <WishlistButton
+          className="nova-gallery-wishlist"
+          isWishlisted={isWishlisted}
+          onToggle={onToggleWishlist}
+          ariaLabel={
             isWishlisted ? `Remove ${productName} from wishlist` : `Add ${productName} to wishlist`
           }
-          onClick={onToggleWishlist}
-        >
-          <HeartIcon size={19} filled={isWishlisted} />
-        </button>
+          size={19}
+        />
 
         <img
           src={activeImage}
