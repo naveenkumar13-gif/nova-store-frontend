@@ -128,20 +128,14 @@ export default function ProductTabs({ product }) {
           className="nova-tab-panel"
         >
           {specs.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table table-sm table-bordered mb-0">
-                <tbody>
-                  {specs.map((row) => (
-                    <tr key={row.label}>
-                      <th scope="row" className="bg-light text-dark" style={{ width: '38%' }}>
-                        {row.label}
-                      </th>
-                      <td className="nova-spec-value">{row.value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <dl className="nova-spec-card mb-0">
+              {specs.map((row) => (
+                <div key={row.label} className="nova-spec-row">
+                  <dt className="nova-spec-label">{row.label}</dt>
+                  <dd className="nova-spec-value mb-0">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
           ) : (
             <p className="text-muted mb-0">No specifications available for this product.</p>
           )}

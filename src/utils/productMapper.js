@@ -128,11 +128,6 @@ function buildSpecifications(raw, { category, brand, stock }) {
       specs.push({ label: 'Dimensions', value: `${w} × ${h} × ${d} cm` });
     }
   }
-  const minOrder = toFiniteNumber(raw.minimumOrderQuantity);
-  if (minOrder !== null && minOrder > 1) {
-    specs.push({ label: 'Minimum Order Qty', value: String(Math.floor(minOrder)) });
-  }
-
   return specs;
 }
 
@@ -229,9 +224,6 @@ export function mapProduct(raw) {
           depth: toFiniteNumber(raw.dimensions.depth),
         }
       : undefined;
-  const rawMinOrder = toFiniteNumber(raw.minimumOrderQuantity);
-  const minimumOrderQuantity =
-    rawMinOrder !== null && rawMinOrder >= 1 ? Math.floor(rawMinOrder) : undefined;
   const tags = Array.isArray(raw.tags)
     ? raw.tags.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim())
     : [];
@@ -257,7 +249,6 @@ export function mapProduct(raw) {
     ...(returnPolicy ? { returnPolicy } : {}),
     ...(weight !== null && weight > 0 ? { weight } : {}),
     ...(dimensions ? { dimensions } : {}),
-    ...(minimumOrderQuantity ? { minimumOrderQuantity } : {}),
     ...(tags.length > 0 ? { tags } : {}),
     price,
     ...(originalPrice !== undefined ? { originalPrice } : {}),

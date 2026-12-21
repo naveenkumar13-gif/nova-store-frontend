@@ -162,7 +162,7 @@ export function CartProvider({ children }) {
   const value = useMemo(
     () => ({
       items,
-      cartCount: items.length,
+      cartCount: totals.itemCount,
       totals,
       appliedCoupon,
       addItem,

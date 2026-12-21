@@ -41,6 +41,56 @@
   word-break: break-word;
 }
 
+.nova-spec-card {
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  background-color: var(--nova-white);
+  box-shadow: var(--nova-shadow-sm);
+  overflow: hidden;
+}
+
+.nova-spec-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 38%) 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.72rem 1rem;
+  transition: background-color var(--nova-transition);
+}
+
+.nova-spec-row:nth-child(odd) {
+  background-color: #f8fafc;
+}
+
+.nova-spec-row + .nova-spec-row {
+  border-top: 1px solid var(--nova-border);
+}
+
+.nova-spec-row:hover {
+  background-color: var(--nova-blue-50);
+}
+
+.nova-spec-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--nova-text-secondary);
+  margin: 0;
+}
+
+.nova-spec-value {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--nova-text-primary);
+}
+
+@media (max-width: 479.98px) {
+  .nova-spec-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+    padding: 0.65rem 0.9rem;
+  }
+}
+
 .nova-reviews-scroll {
   max-height: 600px;
   overflow-y: auto;

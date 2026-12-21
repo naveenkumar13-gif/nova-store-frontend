@@ -63,18 +63,13 @@ function ProductDetailsContent({ product }) {
   const initialColor = product.colors?.[0] || null;
   const initialVariant = product.variants?.[0] || null;
   const initialStock = initialVariant?.stock ?? product.stock ?? 0;
-  const minOrderQty =
-    typeof product.minimumOrderQuantity === 'number' && product.minimumOrderQuantity > 1
-      ? product.minimumOrderQuantity
-      : 1;
-  const effectiveMinQty = initialStock > 0 ? Math.min(minOrderQty, initialStock) : 1;
 
   const [selectedImage, setSelectedImage] = useState(
     () => product.images?.[0] || product.thumbnail
   );
   const [selectedColor, setSelectedColor] = useState(initialColor);
   const [selectedVariant, setSelectedVariant] = useState(initialVariant);
-  const [quantity, setQuantity] = useState(() => (initialStock > 0 ? effectiveMinQty : 0));
+  const [quantity, setQuantity] = useState(() => (initialStock > 0 ? 1 : 0));
   const [cartNotice, setCartNotice] = useState('');
 
   const activePrice = selectedVariant?.price ?? product.price;
@@ -84,7 +79,6 @@ function ProductDetailsContent({ product }) {
   const hasPrice = typeof activePrice === 'number' && Number.isFinite(activePrice);
   const isOutOfStock = activeStock <= 0;
   const isPurchaseDisabled = isOutOfStock || !hasPrice;
-  const activeMinQty = isOutOfStock ? 1 : Math.min(minOrderQty, activeStock);
   const availabilityLabel =
     product.availabilityStatus || (isOutOfStock ? 'Out of Stock' : 'In Stock');
 
@@ -107,8 +101,7 @@ function ProductDetailsContent({ product }) {
     setSelectedVariant(variant);
     setQuantity((prev) => {
       if (variant.stock <= 0) return 0;
-      const nextMin = Math.min(minOrderQty, variant.stock);
-      return Math.max(nextMin, Math.min(variant.stock, prev || nextMin));
+      return Math.max(1, Math.min(variant.stock, prev || 1));
     });
     setCartNotice('');
   };
@@ -231,15 +224,10 @@ function ProductDetailsContent({ product }) {
                   ? `(${availabilityLabel})`
                   : `(${availabilityLabel} · ${activeStock} available)`}
               </span>
-              {minOrderQty > 1 && !isOutOfStock && (
-                <span className="text-secondary fw-normal ms-2">
-                  (Min. order: {activeMinQty})
-                </span>
-              )}
             </div>
             <QuantitySelector
               value={quantity}
-              min={activeMinQty}
+              min={1}
               max={activeStock}
               disabled={isPurchaseDisabled}
               onChange={setQuantity}
