@@ -2,11 +2,264 @@ import { httpClient, normalizeHttpError } from './httpClient';
 import { mapProduct, mapProductList } from '../utils/productMapper';
 import {
   ALLOWED_CATEGORY_SLUGS,
+  DUMMYJSON_ELECTRONICS_SLUGS,
+  ELECTRONICS_CATEGORIES,
   getCategoryLabel,
   isAllowedElectronicsCategory,
 } from '../config/categories';
+import iphoneImg from '../assets/products/iphone-15.jpg';
+import samsungS24Img from '../assets/products/samsung-s24.svg';
+import oneplus12Img from '../assets/products/oneplus-12.svg';
+import xiaomi14Img from '../assets/products/xiaomi-14.jpg';
+import realmeGt6Img from '../assets/products/realme-gt-6.jpg';
+import nothingPhone2Img from '../assets/products/nothing-phone-2.svg';
+import macbookImg from '../assets/products/macbook-air.jpg';
+import headphonesImg from '../assets/products/sony-headphones.jpg';
+import smartwatchImg from '../assets/products/smartwatch-pro.jpg';
+import accessoriesImg from '../assets/products/accessories-kit.jpg';
+import homeTechImg from '../assets/products/home-tech-speaker.jpg';
 
-const DEFAULT_PAGE_SIZE = 12;
+const DEFAULT_PAGE_SIZE = 6;
+const USD_TO_INR_RATE = 83;
+export const PRICE_MIN_LIMIT = 5000;
+export const PRICE_MAX_LIMIT = 100000;
+
+/**
+ * Curated reference products for items missing from DummyJSON.
+ * Clearly tagged with source: 'mock' and currency: 'INR'.
+ */
+const CURATED_CATALOG_PRODUCTS = [
+  {
+    id: 9001,
+    name: 'iPhone 15',
+    description:
+      '6.1-inch Super Retina XDR display, 48MP main camera, A16 Bionic chip, and USB-C connectivity.',
+    category: 'smartphones',
+    brand: 'Apple',
+    price: 79900,
+    currency: 'INR',
+    rating: 4.8,
+    reviewCount: 1200,
+    reviewCountLabel: '1.2k',
+    popularity: 99,
+    stock: 18,
+    thumbnail: iphoneImg,
+    images: [iphoneImg],
+    source: 'mock',
+  },
+  {
+    id: 9005,
+    name: 'Samsung Galaxy S24',
+    description:
+      '6.2-inch Dynamic AMOLED 2X 120Hz display, Galaxy AI features, and pro-grade triple camera.',
+    category: 'smartphones',
+    brand: 'Samsung',
+    price: 74999,
+    currency: 'INR',
+    rating: 4.7,
+    reviewCount: 932,
+    reviewCountLabel: '932',
+    popularity: 96,
+    stock: 22,
+    thumbnail: samsungS24Img,
+    images: [samsungS24Img],
+    source: 'mock',
+  },
+  {
+    id: 9006,
+    name: 'OnePlus 12',
+    description:
+      'Snapdragon 8 Gen 3 flagship with 120Hz ProXDR display, 50MP Hasselblad camera, and 100W charging.',
+    category: 'smartphones',
+    brand: 'OnePlus',
+    price: 64999,
+    currency: 'INR',
+    rating: 4.6,
+    reviewCount: 821,
+    reviewCountLabel: '821',
+    popularity: 94,
+    stock: 15,
+    thumbnail: oneplus12Img,
+    images: [oneplus12Img],
+    source: 'mock',
+  },
+  {
+    id: 9007,
+    name: 'Xiaomi 14',
+    description:
+      'Compact Leica Summilux camera flagship powered by Snapdragon 8 Gen 3 and 1.5K LTPO AMOLED.',
+    category: 'smartphones',
+    brand: 'Xiaomi',
+    price: 49999,
+    currency: 'INR',
+    rating: 4.5,
+    reviewCount: 610,
+    reviewCountLabel: '610',
+    popularity: 91,
+    stock: 20,
+    thumbnail: xiaomi14Img,
+    images: [xiaomi14Img],
+    source: 'mock',
+  },
+  {
+    id: 9008,
+    name: 'Realme GT 6',
+    description:
+      '6000-nit ultra-bright flagship AMOLED display, Snapdragon 8s Gen 3, and 120W SuperVOOC charge.',
+    category: 'smartphones',
+    brand: 'Realme',
+    price: 39999,
+    currency: 'INR',
+    rating: 4.4,
+    reviewCount: 497,
+    reviewCountLabel: '497',
+    popularity: 88,
+    stock: 24,
+    thumbnail: realmeGt6Img,
+    images: [realmeGt6Img],
+    source: 'mock',
+  },
+  {
+    id: 9009,
+    name: 'Nothing Phone (2)',
+    description:
+      'Iconic Glyph Interface, Nothing OS, dual 50MP cameras, and LTPO OLED display.',
+    category: 'smartphones',
+    brand: 'Nothing',
+    price: 44999,
+    currency: 'INR',
+    rating: 4.5,
+    reviewCount: 588,
+    reviewCountLabel: '588',
+    popularity: 90,
+    stock: 16,
+    thumbnail: nothingPhone2Img,
+    images: [nothingPhone2Img],
+    source: 'mock',
+  },
+  {
+    id: 9002,
+    name: 'MacBook Air M2',
+    description:
+      '13.6-inch Liquid Retina display, Apple M2 chip, fanless aluminum design, and all-day battery life.',
+    category: 'laptops',
+    brand: 'Apple',
+    price: 99900,
+    currency: 'INR',
+    rating: 4.7,
+    reviewCount: 856,
+    reviewCountLabel: '856',
+    popularity: 97,
+    stock: 12,
+    thumbnail: macbookImg,
+    images: [macbookImg],
+    source: 'mock',
+  },
+  {
+    id: 9003,
+    name: 'Sony Headphones',
+    description:
+      'Wireless noise-cancelling over-ear headphones with 30-hour battery life and multipoint Bluetooth.',
+    category: 'audio',
+    brand: 'Sony',
+    price: 8990,
+    currency: 'INR',
+    rating: 4.6,
+    reviewCount: 2100,
+    reviewCountLabel: '2.1k',
+    popularity: 95,
+    stock: 25,
+    thumbnail: headphonesImg,
+    images: [headphonesImg],
+    source: 'mock',
+  },
+  {
+    id: 9004,
+    name: 'Smart Watch Pro',
+    description:
+      'AMOLED fitness and health smartwatch with heart-rate tracking, GPS, and 7-day battery life.',
+    category: 'wearables',
+    brand: 'Samsung',
+    price: 4999,
+    currency: 'INR',
+    rating: 4.5,
+    reviewCount: 943,
+    reviewCountLabel: '943',
+    popularity: 92,
+    stock: 30,
+    thumbnail: smartwatchImg,
+    images: [smartwatchImg],
+    source: 'mock',
+  },
+  {
+    id: 9010,
+    name: 'NOVA USB-C Fast Charge Kit',
+    description:
+      'Braided USB-C cables, 65W GaN power adapter, and brushed aluminum USB-C flash drive.',
+    category: 'mobile-accessories',
+    brand: 'Apple',
+    price: 5499,
+    currency: 'INR',
+    rating: 4.4,
+    reviewCount: 412,
+    reviewCountLabel: '412',
+    popularity: 84,
+    stock: 40,
+    thumbnail: accessoriesImg,
+    images: [accessoriesImg],
+    source: 'mock',
+  },
+  {
+    id: 9011,
+    name: 'NOVA Smart Home Speaker',
+    description:
+      'Compact 360-degree room-filling smart speaker with far-field voice control and crisp bass.',
+    category: 'audio',
+    brand: 'Sony',
+    price: 6999,
+    currency: 'INR',
+    rating: 4.3,
+    reviewCount: 318,
+    reviewCountLabel: '318',
+    popularity: 82,
+    stock: 28,
+    thumbnail: homeTechImg,
+    images: [homeTechImg],
+    source: 'mock',
+  },
+];
+
+const CURATED_FEATURED_IDS = [9001, 9002, 9003, 9004];
+
+function normalizeApiItemToInr(item) {
+  const inrPrice = Math.max(
+    PRICE_MIN_LIMIT,
+    Math.min(PRICE_MAX_LIMIT, Math.round(item.price * USD_TO_INR_RATE))
+  );
+
+  // Map DummyJSON mobile-accessories into audio / wearables / mobile-accessories
+  let resolvedCategory = item.category;
+  const lowerTitle = item.name.toLowerCase();
+  if (item.category === 'mobile-accessories') {
+    if (lowerTitle.includes('airpod') || lowerTitle.includes('earphone') || lowerTitle.includes('headphone')) {
+      resolvedCategory = 'audio';
+    } else if (lowerTitle.includes('watch')) {
+      resolvedCategory = 'wearables';
+    }
+  }
+
+  const reviewCount = Math.max(25, Math.round((item.rating || 4.0) * 85));
+
+  return {
+    ...item,
+    category: resolvedCategory,
+    price: inrPrice,
+    currency: 'INR',
+    reviewCount,
+    reviewCountLabel: reviewCount >= 1000 ? `${(reviewCount / 1000).toFixed(1)}k` : String(reviewCount),
+    popularity: Math.round((item.rating || 4.0) * 18),
+  };
+}
 
 function compareProducts(a, b, sortKey) {
   let cmp;
@@ -17,97 +270,149 @@ function compareProducts(a, b, sortKey) {
     case 'price-desc':
       cmp = b.price - a.price;
       break;
+    case 'rating-desc':
+      cmp = (b.rating ?? 0) - (a.rating ?? 0);
+      break;
     case 'name-asc':
       cmp = a.name.localeCompare(b.name);
       break;
     case 'name-desc':
       cmp = b.name.localeCompare(a.name);
       break;
-    case 'rating-desc':
-      cmp = (b.rating ?? 0) - (a.rating ?? 0);
-      break;
+    case 'popularity':
     default:
-      cmp = 0;
+      cmp = (b.popularity ?? 0) - (a.popularity ?? 0);
+      break;
   }
   return cmp !== 0 ? cmp : a.id - b.id;
 }
 
-/**
- * Fetches available categories from DummyJSON and restricts them to
- * the configured electronics categories in canonical order.
- */
-export async function getCategories({ signal } = {}) {
-  try {
-    const response = await httpClient.get('/products/category-list', { signal });
-    const apiCategories = Array.isArray(response.data) ? response.data : [];
-    const allowedSet = new Set(
-      apiCategories.filter((slug) => isAllowedElectronicsCategory(slug))
-    );
+async function fetchFullElectronicsDataset(signal) {
+  const results = await Promise.allSettled(
+    DUMMYJSON_ELECTRONICS_SLUGS.map((slug) =>
+      httpClient.get(`/products/category/${encodeURIComponent(slug)}`, {
+        params: { limit: 0 },
+        signal,
+      })
+    )
+  );
 
-    if (allowedSet.size === 0) {
-      return [...ALLOWED_CATEGORY_SLUGS];
+  const apiItems = [];
+  for (const res of results) {
+    if (res.status === 'fulfilled') {
+      const mapped = mapProductList(res.value.data).items
+        .filter((item) => isAllowedElectronicsCategory(item.category))
+        .map(normalizeApiItemToInr);
+      apiItems.push(...mapped);
+    } else if (res.reason?.name === 'CanceledError' || res.reason?.code === 'ERR_CANCELED') {
+      throw normalizeHttpError(res.reason);
     }
-
-    return ALLOWED_CATEGORY_SLUGS.filter((slug) => allowedSet.has(slug));
-  } catch (error) {
-    throw normalizeHttpError(error);
   }
+
+  const curatedNames = new Set(CURATED_CATALOG_PRODUCTS.map((item) => item.name.toLowerCase()));
+  const dedupedApiItems = apiItems.filter((item) => !curatedNames.has(item.name.toLowerCase()));
+
+  return [...CURATED_CATALOG_PRODUCTS, ...dedupedApiItems];
+}
+
+function matchesSearch(item, lowerQuery) {
+  if (!lowerQuery) return true;
+  const categoryLabel = getCategoryLabel(item.category).toLowerCase();
+  return (
+    item.name.toLowerCase().includes(lowerQuery) ||
+    item.description.toLowerCase().includes(lowerQuery) ||
+    (item.brand && item.brand.toLowerCase().includes(lowerQuery)) ||
+    item.category.toLowerCase().includes(lowerQuery) ||
+    categoryLabel.includes(lowerQuery)
+  );
 }
 
 /**
- * Fetches electronics-only products and applies search, category filtering,
- * deterministic sorting, and pagination across the full electronics dataset.
+ * Fetches available electronics categories.
  */
-export async function getProducts(
-  { q = '', category = '', sort = '', page = 1, pageSize = DEFAULT_PAGE_SIZE, signal } = {}
-) {
-  const trimmedQuery = q.trim();
-  const trimmedCategory = category.trim().toLowerCase();
+export async function getCategories() {
+  return ELECTRONICS_CATEGORIES.map((c) => c.slug);
+}
+
+/**
+ * Fetches electronics-only products with multi-facet filtering (categories, brands,
+ * price range, rating, search), dynamic facet counts, sorting, and pagination.
+ */
+export async function getProducts({
+  q = '',
+  categories = [],
+  brands = [],
+  minPrice = PRICE_MIN_LIMIT,
+  maxPrice = PRICE_MAX_LIMIT,
+  minRating = 0,
+  sort = 'popularity',
+  page = 1,
+  pageSize = DEFAULT_PAGE_SIZE,
+  signal,
+} = {}) {
+  const lowerQuery = q.trim().toLowerCase();
+  const activeCategories = categories.filter((c) => isAllowedElectronicsCategory(c));
+  const activeBrands = brands.map((b) => b.trim()).filter(Boolean);
+  const safeMinPrice = Math.max(0, Number(minPrice) || PRICE_MIN_LIMIT);
+  const safeMaxPrice = Math.max(safeMinPrice, Number(maxPrice) || PRICE_MAX_LIMIT);
+  const safeMinRating = Number(minRating) || 0;
   const safePage = Math.max(1, Math.floor(Number(page) || 1));
   const safeLimit = Math.max(1, Math.floor(Number(pageSize) || DEFAULT_PAGE_SIZE));
 
-  if (trimmedCategory && !isAllowedElectronicsCategory(trimmedCategory)) {
-    return {
-      items: [],
-      total: 0,
-      skip: 0,
-      limit: safeLimit,
-      page: 1,
-      totalPages: 1,
-    };
-  }
-
   try {
-    const targetCategories = trimmedCategory ? [trimmedCategory] : ALLOWED_CATEGORY_SLUGS;
+    const allElectronics = await fetchFullElectronicsDataset(signal);
 
-    const responses = await Promise.all(
-      targetCategories.map((slug) =>
-        httpClient.get(`/products/category/${encodeURIComponent(slug)}`, {
-          params: { limit: 0 },
-          signal,
-        })
-      )
-    );
+    // Base query + price filter
+    const searchFiltered = allElectronics.filter((item) => matchesSearch(item, lowerQuery));
 
-    const electronicsItems = responses
-      .flatMap((res) => mapProductList(res.data).items)
-      .filter((item) => isAllowedElectronicsCategory(item.category));
+    // Category counts (computed before category filter, respecting search + price)
+    const categoryCounts = {};
+    for (const cat of ELECTRONICS_CATEGORIES) {
+      categoryCounts[cat.slug] = 0;
+    }
+    for (const item of searchFiltered) {
+      if (item.price >= safeMinPrice && item.price <= safeMaxPrice) {
+        if (Object.prototype.hasOwnProperty.call(categoryCounts, item.category)) {
+          categoryCounts[item.category] += 1;
+        }
+      }
+    }
 
-    const filtered = trimmedQuery
-      ? electronicsItems.filter((item) => {
-          const lowerQuery = trimmedQuery.toLowerCase();
-          const categoryLabel = getCategoryLabel(item.category).toLowerCase();
-          return (
-            item.name.toLowerCase().includes(lowerQuery) ||
-            item.description.toLowerCase().includes(lowerQuery) ||
-            (item.brand && item.brand.toLowerCase().includes(lowerQuery)) ||
-            item.category.toLowerCase().includes(lowerQuery) ||
-            categoryLabel.includes(lowerQuery)
-          );
-        })
-      : electronicsItems;
+    // Apply category + price filter before computing brand and rating counts
+    const categoryPriceFiltered = searchFiltered.filter((item) => {
+      const catOk =
+        activeCategories.length === 0 || activeCategories.includes(item.category);
+      const priceOk = item.price >= safeMinPrice && item.price <= safeMaxPrice;
+      return catOk && priceOk;
+    });
 
-    const sorted = [...filtered].sort((a, b) => compareProducts(a, b, sort));
+    // Brand counts
+    const brandMap = new Map();
+    for (const item of categoryPriceFiltered) {
+      if (item.brand) {
+        brandMap.set(item.brand, (brandMap.get(item.brand) || 0) + 1);
+      }
+    }
+    const brandFacets = Array.from(brandMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+    // Rating counts (for 4.5, 4, 3, 2 & above)
+    const ratingThresholds = [4.5, 4, 3, 2];
+    const ratingFacets = ratingThresholds.map((threshold) => ({
+      threshold,
+      count: categoryPriceFiltered.filter((item) => (item.rating ?? 0) >= threshold).length,
+    }));
+
+    // Final filtered set (applying brand + rating filters)
+    const finalFiltered = categoryPriceFiltered.filter((item) => {
+      const brandOk =
+        activeBrands.length === 0 || (item.brand && activeBrands.includes(item.brand));
+      const ratingOk = safeMinRating <= 0 || (item.rating ?? 0) >= safeMinRating;
+      return brandOk && ratingOk;
+    });
+
+    const sorted = [...finalFiltered].sort((a, b) => compareProducts(a, b, sort));
     const total = sorted.length;
     const totalPages = Math.max(1, Math.ceil(total / safeLimit));
     const clampedPage = Math.min(safePage, totalPages);
@@ -120,14 +425,22 @@ export async function getProducts(
       limit: safeLimit,
       page: clampedPage,
       totalPages,
+      facets: {
+        categoryCounts,
+        brandFacets,
+        ratingFacets,
+      },
     };
   } catch (error) {
+    if (error?.isAborted) {
+      throw error;
+    }
     throw normalizeHttpError(error);
   }
 }
 
 /**
- * Fetches a single product by ID and enforces the electronics-only restriction.
+ * Fetches a single product by ID, supporting both curated reference items and DummyJSON.
  */
 export async function getProductById(id, { signal } = {}) {
   const numericId = Number(id);
@@ -138,6 +451,11 @@ export async function getProductById(id, { signal } = {}) {
       code: 'INVALID_ID',
       isAborted: false,
     };
+  }
+
+  const curatedMatch = CURATED_CATALOG_PRODUCTS.find((item) => item.id === numericId);
+  if (curatedMatch) {
+    return curatedMatch;
   }
 
   try {
@@ -151,7 +469,7 @@ export async function getProductById(id, { signal } = {}) {
         isAborted: false,
       };
     }
-    return product;
+    return normalizeApiItemToInr(product);
   } catch (error) {
     if (error?.code === 'INVALID_ID' || error?.code === 'NOT_FOUND') {
       throw error;
@@ -161,30 +479,10 @@ export async function getProductById(id, { signal } = {}) {
 }
 
 /**
- * Fetches curated featured electronics for the Home page.
+ * Returns the 4 curated featured products matching the NOVA STORE reference homepage.
  */
-export async function getFeaturedElectronics(
-  categories = ALLOWED_CATEGORY_SLUGS,
-  { limitPerCategory = 1, signal } = {}
-) {
-  const allowedTargets = categories.filter((slug) => isAllowedElectronicsCategory(slug));
-  if (allowedTargets.length === 0) {
-    return [];
-  }
-
-  try {
-    const responses = await Promise.all(
-      allowedTargets.map((cat) =>
-        httpClient.get(`/products/category/${encodeURIComponent(cat)}`, {
-          params: { limit: limitPerCategory },
-          signal,
-        })
-      )
-    );
-    return responses
-      .flatMap((res) => mapProductList(res.data).items)
-      .filter((item) => isAllowedElectronicsCategory(item.category));
-  } catch (error) {
-    throw normalizeHttpError(error);
-  }
+export async function getFeaturedElectronics() {
+  return CURATED_CATALOG_PRODUCTS.filter((item) => CURATED_FEATURED_IDS.includes(item.id));
 }
+
+export { ALLOWED_CATEGORY_SLUGS };

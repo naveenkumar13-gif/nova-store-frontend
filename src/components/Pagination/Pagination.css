@@ -1,0 +1,52 @@
+.nova-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.nova-page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-sm);
+  background-color: var(--nova-white);
+  color: var(--nova-text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--nova-transition), border-color var(--nova-transition),
+    color var(--nova-transition);
+}
+
+.nova-page-btn:hover:not(:disabled):not(.is-active) {
+  background-color: var(--nova-blue-50);
+  border-color: var(--nova-blue-600);
+  color: var(--nova-blue-600);
+}
+
+.nova-page-btn.is-active {
+  background-color: var(--nova-blue-600);
+  border-color: var(--nova-blue-600);
+  color: var(--nova-white);
+}
+
+.nova-page-nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--nova-text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+}
+
+.nova-page-nav-btn:disabled {
+  color: var(--nova-text-muted);
+  cursor: not-allowed;
+}

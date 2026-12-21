@@ -1,0 +1,51 @@
+/*
+ * NOVA STORE Design Variables
+ * Blue-and-white storefront palette, typography, spacing, and radii
+ * aligned with the NOVA STORE reference screenshot.
+ */
+
+:root {
+  /* Brand Blues */
+  --nova-blue-900: #0a1f44;
+  --nova-blue-800: #0e2d63;
+  --nova-blue-700: #0b46b5;
+  --nova-blue-600: #0d5bff;
+  --nova-blue-500: #2563eb;
+  --nova-blue-100: #e7f0ff;
+  --nova-blue-50: #f3f7ff;
+  --nova-hero-bg-start: #e8f1ff;
+  --nova-hero-bg-end: #d6e7ff;
+
+  /* Neutrals */
+  --nova-white: #ffffff;
+  --nova-surface: #ffffff;
+  --nova-card-subtle: #f6f8fc;
+  --nova-border: #e5eaf2;
+  --nova-border-strong: #cbd5e1;
+  --nova-text-primary: #0f172a;
+  --nova-text-secondary: #475569;
+  --nova-text-muted: #64748b;
+
+  /* Semantic */
+  --nova-focus-ring: #0d5bff;
+  --nova-star-color: #f59e0b;
+  --nova-danger: #dc2626;
+  --nova-success: #15803d;
+
+  /* Typography */
+  --nova-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  /* Spacing & Layout */
+  --nova-space-xs: 0.375rem;
+  --nova-space-sm: 0.75rem;
+  --nova-space-md: 1.25rem;
+  --nova-space-lg: 2rem;
+  --nova-space-xl: 3rem;
+  --nova-radius-sm: 0.5rem;
+  --nova-radius-md: 0.75rem;
+  --nova-radius-lg: 1rem;
+  --nova-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --nova-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --nova-transition: 160ms ease-in-out;
+}

@@ -1,4 +1,5 @@
 .nova-product-card {
+  position: relative;
   background-color: var(--nova-white);
   border: 1px solid var(--nova-border);
   border-radius: var(--nova-radius-md);
@@ -6,26 +7,51 @@
   box-shadow: var(--nova-shadow-sm);
   transition: border-color var(--nova-transition), box-shadow var(--nova-transition),
     transform var(--nova-transition);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
 }
 
 .nova-product-card:hover {
-  border-color: var(--nova-blue-500);
+  border-color: var(--nova-blue-600);
   box-shadow: var(--nova-shadow-md);
   transform: translateY(-2px);
 }
 
+.nova-wishlist-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: var(--nova-blue-900);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color var(--nova-transition), background-color var(--nova-transition),
+    transform var(--nova-transition);
+}
+
+.nova-wishlist-btn:hover {
+  background-color: var(--nova-white);
+  color: var(--nova-blue-600);
+  transform: scale(1.06);
+}
+
+.nova-wishlist-btn.is-wishlisted {
+  color: var(--nova-danger);
+}
+
 .nova-product-media {
   aspect-ratio: 4 / 3;
-  background-color: var(--nova-blue-50);
-  border-bottom: 1px solid var(--nova-border);
+  background-color: var(--nova-card-subtle);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem;
+  padding: 0.85rem;
 }
 
 .nova-product-img {
@@ -34,22 +60,10 @@
   object-fit: contain;
 }
 
-.nova-product-category {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--nova-blue-600);
-}
-
 .nova-product-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.nova-product-summary {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--nova-text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -57,7 +71,29 @@
 }
 
 .nova-product-price {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--nova-blue-800);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--nova-text-primary);
+}
+
+.nova-add-to-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  background-color: var(--nova-blue-600);
+  border-color: var(--nova-blue-600);
+  color: var(--nova-white);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.48rem 0.75rem;
+  border-radius: var(--nova-radius-sm);
+  transition: background-color var(--nova-transition);
+}
+
+.nova-add-to-cart-btn:hover {
+  background-color: var(--nova-blue-700);
+  border-color: var(--nova-blue-700);
+  color: var(--nova-white);
 }

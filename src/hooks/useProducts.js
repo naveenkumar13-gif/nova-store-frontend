@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getCategories, getProducts } from '../services/productService';
+import { getProducts, PRICE_MAX_LIMIT, PRICE_MIN_LIMIT } from '../services/productService';
 
 /**
- * Fetches catalog products and category list with AbortController cancellation.
+ * Fetches catalog products and dynamic facet counts with AbortController cancellation.
  */
-export function useProducts({ q = '', category = '', sort = '', page = 1, pageSize = 12 }) {
+export function useProducts({
+  q = '',
+  categories = [],
+  brands = [],
+  minPrice = PRICE_MIN_LIMIT,
+  maxPrice = PRICE_MAX_LIMIT,
+  minRating = 0,
+  sort = 'popularity',
+  page = 1,
+  pageSize = 6,
+}) {
   const [data, setData] = useState({
     items: [],
     total: 0,
@@ -12,8 +22,12 @@ export function useProducts({ q = '', category = '', sort = '', page = 1, pageSi
     limit: pageSize,
     page: 1,
     totalPages: 1,
+    facets: {
+      categoryCounts: {},
+      brandFacets: [],
+      ratingFacets: [],
+    },
   });
-  const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
@@ -22,23 +36,8 @@ export function useProducts({ q = '', category = '', sort = '', page = 1, pageSi
     setRetryToken((prev) => prev + 1);
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    getCategories({ signal: controller.signal })
-      .then((list) => {
-        setCategories(list);
-      })
-      .catch((err) => {
-        if (!err?.isAborted) {
-          setCategories([]);
-        }
-      });
-
-    return () => {
-      controller.abort();
-    };
-  }, []);
+  const categoriesKey = categories.join(',');
+  const brandsKey = brands.join(',');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,7 +49,11 @@ export function useProducts({ q = '', category = '', sort = '', page = 1, pageSi
       try {
         const result = await getProducts({
           q,
-          category,
+          categories: categoriesKey ? categoriesKey.split(',') : [],
+          brands: brandsKey ? brandsKey.split(',') : [],
+          minPrice,
+          maxPrice,
+          minRating,
           sort,
           page,
           pageSize,
@@ -76,11 +79,10 @@ export function useProducts({ q = '', category = '', sort = '', page = 1, pageSi
       isActive = false;
       controller.abort();
     };
-  }, [q, category, sort, page, pageSize, retryToken]);
+  }, [q, categoriesKey, brandsKey, minPrice, maxPrice, minRating, sort, page, pageSize, retryToken]);
 
   return {
     ...data,
-    categories,
     isLoading,
     error,
     retry,

@@ -112,7 +112,9 @@ function ProductDetailsContent({ product }) {
             <h1 className="h2 fw-bold mb-0">{product.name}</h1>
 
             <div className="d-flex align-items-baseline gap-3">
-              <span className="nova-detail-price">{formatCurrency(product.price)}</span>
+              <span className="nova-detail-price">
+                {formatCurrency(product.price, product.currency)}
+              </span>
               <span
                 className={`small fw-semibold ${isOutOfStock ? 'text-danger' : 'text-success'}`}
               >

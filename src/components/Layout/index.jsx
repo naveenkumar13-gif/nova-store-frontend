@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { useCart } from '../../hooks/useCart';
 import Header from '../Header';
 import Footer from '../Footer';
 
@@ -6,13 +7,15 @@ import Footer from '../Footer';
  * Shared application shell with skip link, header, main landmark, live region, and footer.
  */
 export default function Layout() {
+  const { cartCount } = useCart();
+
   return (
     <>
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      <Header cartCount={0} />
+      <Header cartCount={cartCount} />
 
       <main id="main-content" className="nova-main py-4 py-md-5" tabIndex={-1}>
         <div className="container">

@@ -1,17 +1,43 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../../utils/money';
 import { handleImageError } from '../../utils/productMapper';
-import { getCategoryLabel } from '../../config/categories';
+import { useCart } from '../../hooks/useCart';
+import { CartIcon, HeartIcon } from '../Icons';
+import Rating from '../Rating';
 import './ProductCard.css';
 
 /**
- * Reusable storefront product card displaying thumbnail, metadata, price, and detail link.
+ * Reusable storefront product card with wishlist heart, thumbnail, title, price, rating,
+ * and optional full-width Add to Cart button.
  */
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, showAddToCart = false }) {
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const { addItem } = useCart();
+
   const isOutOfStock = product.stock <= 0;
+
+  const handleAddToCart = () => {
+    addItem(product, 1);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1200);
+  };
 
   return (
     <article className="card nova-product-card h-100">
+      <button
+        type="button"
+        className={`nova-wishlist-btn ${isWishlisted ? 'is-wishlisted' : ''}`}
+        aria-pressed={isWishlisted}
+        aria-label={
+          isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`
+        }
+        onClick={() => setIsWishlisted((prev) => !prev)}
+      >
+        <HeartIcon size={17} filled={isWishlisted} />
+      </button>
+
       <Link to={`/products/${product.id}`} className="nova-product-media" tabIndex={-1}>
         <img
           src={product.thumbnail}
@@ -22,42 +48,34 @@ export default function ProductCard({ product }) {
         />
       </Link>
 
-      <div className="card-body d-flex flex-column">
-        <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
-          <span className="nova-product-category">{getCategoryLabel(product.category)}</span>
-          {typeof product.rating === 'number' && (
-            <span className="small text-secondary" aria-label={`Rated ${product.rating} out of 5`}>
-              &#9733; {product.rating.toFixed(1)}
-            </span>
-          )}
-        </div>
-
-        <h3 className="card-title h6 fw-bold mb-1 nova-product-title">
-          <Link
-            to={`/products/${product.id}`}
-            className="text-decoration-none text-dark"
-          >
+      <div className="card-body d-flex flex-column gap-1 pt-2 pb-3 px-3">
+        <h3 className="card-title nova-product-title mb-0">
+          <Link to={`/products/${product.id}`} className="text-decoration-none text-dark">
             {product.name}
           </Link>
         </h3>
 
-        {product.description && (
-          <p className="card-text small text-secondary mb-3 flex-grow-1 nova-product-summary">
-            {product.description}
-          </p>
-        )}
-
-        <div className="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
-          <div>
-            <span className="nova-product-price d-block">{formatCurrency(product.price)}</span>
-            <span className={`small ${isOutOfStock ? 'text-danger' : 'text-success'}`}>
-              {isOutOfStock ? 'Out of stock' : 'In stock'}
-            </span>
-          </div>
-          <Link to={`/products/${product.id}`} className="btn btn-sm btn-nova-outline">
-            Details
-          </Link>
+        <div className="nova-product-price">
+          {formatCurrency(product.price, product.currency)}
         </div>
+
+        <div className="pt-1">
+          <Rating value={product.rating} reviewCountLabel={product.reviewCountLabel} />
+        </div>
+
+        {showAddToCart && (
+          <div className="mt-auto pt-2">
+            <button
+              type="button"
+              className="btn nova-add-to-cart-btn"
+              disabled={isOutOfStock}
+              onClick={handleAddToCart}
+            >
+              <CartIcon size={16} />
+              <span>{isOutOfStock ? 'Out of Stock' : justAdded ? 'Added!' : 'Add to Cart'}</span>
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );

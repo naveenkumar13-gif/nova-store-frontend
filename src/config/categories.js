@@ -1,12 +1,11 @@
 /**
  * Centralized electronics category configuration for NOVA STORE.
- * Restricts the storefront catalog to approved DummyJSON electronics categories.
  */
 
 export const ELECTRONICS_CATEGORIES = [
   {
     slug: 'smartphones',
-    label: 'Smartphones',
+    label: 'Mobiles',
     description: 'Flagship handsets, 5G devices, and everyday mobile tech.',
   },
   {
@@ -15,20 +14,45 @@ export const ELECTRONICS_CATEGORIES = [
     description: 'Ultrabooks, developer workstations, and portable power.',
   },
   {
-    slug: 'tablets',
-    label: 'Tablets',
-    description: 'Slim displays for reading, sketching, and on-the-go productivity.',
+    slug: 'audio',
+    label: 'Audio',
+    description: 'Wireless headphones, earbuds, and studio sound gear.',
+  },
+  {
+    slug: 'wearables',
+    label: 'Wearables',
+    description: 'Smartwatches, fitness trackers, and connected bands.',
   },
   {
     slug: 'mobile-accessories',
     label: 'Accessories',
-    description: 'Headphones, earbuds, chargers, and essential mobile peripherals.',
+    description: 'Chargers, cables, adapters, and essential peripherals.',
   },
 ];
 
-export const ALLOWED_CATEGORY_SLUGS = ELECTRONICS_CATEGORIES.map((cat) => cat.slug);
+export const DUMMYJSON_ELECTRONICS_SLUGS = [
+  'smartphones',
+  'laptops',
+  'tablets',
+  'mobile-accessories',
+];
 
-const CATEGORY_MAP = new Map(ELECTRONICS_CATEGORIES.map((cat) => [cat.slug, cat]));
+export const ALLOWED_CATEGORY_SLUGS = [
+  ...ELECTRONICS_CATEGORIES.map((cat) => cat.slug),
+  'tablets',
+];
+
+const CATEGORY_MAP = new Map([
+  ...ELECTRONICS_CATEGORIES.map((cat) => [cat.slug, cat]),
+  [
+    'tablets',
+    {
+      slug: 'tablets',
+      label: 'Tablets',
+      description: 'Slim displays for reading, sketching, and on-the-go productivity.',
+    },
+  ],
+]);
 
 /**
  * Returns true if the given category slug is in the allowed electronics list.

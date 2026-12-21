@@ -1,0 +1,30 @@
+.nova-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.nova-section-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--nova-text-primary);
+  margin: 0;
+}
+
+.nova-section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--nova-blue-600);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nova-section-link:hover {
+  color: var(--nova-blue-700);
+  text-decoration: underline;
+}

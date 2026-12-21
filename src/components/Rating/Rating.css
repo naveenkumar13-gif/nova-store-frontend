@@ -1,0 +1,23 @@
+.nova-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.nova-rating-star {
+  color: var(--nova-star-color);
+  display: inline-flex;
+  align-items: center;
+}
+
+.nova-rating-value {
+  font-weight: 600;
+  color: var(--nova-text-primary);
+}
+
+.nova-rating-count {
+  color: var(--nova-text-muted);
+  font-weight: 500;
+}

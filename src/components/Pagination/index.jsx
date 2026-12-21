@@ -1,5 +1,7 @@
+import './Pagination.css';
+
 /**
- * Accessible pagination bar using Bootstrap pagination styles.
+ * Accessible pagination bar matching the NOVA STORE Shop reference (< Previous 1 2 3 Next >).
  */
 export default function Pagination({ page, totalPages, onPageChange }) {
   if (totalPages <= 1) {
@@ -19,77 +21,38 @@ export default function Pagination({ page, totalPages, onPageChange }) {
   }
 
   return (
-    <nav aria-label="Catalog pagination" className="mt-4 d-flex justify-content-center">
-      <ul className="pagination pagination-sm flex-wrap mb-0">
-        <li className={`page-item ${page <= 1 ? 'disabled' : ''}`}>
-          <button
-            type="button"
-            className="page-link"
-            disabled={page <= 1}
-            onClick={() => onPageChange(page - 1)}
-          >
-            Previous
-          </button>
-        </li>
-
-        {start > 1 && (
-          <>
-            <li className="page-item">
-              <button type="button" className="page-link" onClick={() => onPageChange(1)}>
-                1
-              </button>
-            </li>
-            {start > 2 && (
-              <li className="page-item disabled" aria-hidden="true">
-                <span className="page-link">&hellip;</span>
-              </li>
-            )}
-          </>
-        )}
+    <nav aria-label="Catalog pagination" className="mt-4">
+      <div className="nova-pagination">
+        <button
+          type="button"
+          className="nova-page-nav-btn"
+          disabled={page <= 1}
+          onClick={() => onPageChange(page - 1)}
+        >
+          &lsaquo; Previous
+        </button>
 
         {pages.map((p) => (
-          <li key={p} className={`page-item ${p === page ? 'active' : ''}`}>
-            <button
-              type="button"
-              className="page-link"
-              aria-current={p === page ? 'page' : undefined}
-              onClick={() => onPageChange(p)}
-            >
-              {p}
-            </button>
-          </li>
+          <button
+            key={p}
+            type="button"
+            className={`nova-page-btn ${p === page ? 'is-active' : ''}`}
+            aria-current={p === page ? 'page' : undefined}
+            onClick={() => onPageChange(p)}
+          >
+            {p}
+          </button>
         ))}
 
-        {end < totalPages && (
-          <>
-            {end < totalPages - 1 && (
-              <li className="page-item disabled" aria-hidden="true">
-                <span className="page-link">&hellip;</span>
-              </li>
-            )}
-            <li className="page-item">
-              <button
-                type="button"
-                className="page-link"
-                onClick={() => onPageChange(totalPages)}
-              >
-                {totalPages}
-              </button>
-            </li>
-          </>
-        )}
-
-        <li className={`page-item ${page >= totalPages ? 'disabled' : ''}`}>
-          <button
-            type="button"
-            className="page-link"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-          >
-            Next
-          </button>
-        </li>
-      </ul>
+        <button
+          type="button"
+          className="nova-page-nav-btn"
+          disabled={page >= totalPages}
+          onClick={() => onPageChange(page + 1)}
+        >
+          Next &rsaquo;
+        </button>
+      </div>
     </nav>
   );
 }

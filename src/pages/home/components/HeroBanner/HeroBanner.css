@@ -1,0 +1,85 @@
+.nova-hero-banner {
+  background: linear-gradient(135deg, var(--nova-hero-bg-start) 0%, var(--nova-hero-bg-end) 100%);
+  border-radius: var(--nova-radius-lg);
+  padding: 2rem 1.5rem 1.35rem;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .nova-hero-banner {
+    padding: 2.5rem 2.75rem 1.5rem;
+  }
+}
+
+.nova-hero-title {
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--nova-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.nova-hero-desc {
+  font-size: 1rem;
+  color: var(--nova-text-secondary);
+  max-width: 340px;
+}
+
+.nova-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--nova-blue-600);
+  border-color: var(--nova-blue-600);
+  color: var(--nova-white);
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  border-radius: var(--nova-radius-sm);
+  text-decoration: none;
+  transition: background-color var(--nova-transition);
+}
+
+.nova-hero-cta:hover {
+  background-color: var(--nova-blue-700);
+  border-color: var(--nova-blue-700);
+  color: var(--nova-white);
+}
+
+.nova-hero-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nova-hero-img {
+  width: 100%;
+  max-height: 270px;
+  object-fit: contain;
+  border-radius: var(--nova-radius-md);
+  mix-blend-mode: multiply;
+}
+
+.nova-hero-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+}
+
+.nova-hero-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background-color: #94a3b8;
+  cursor: pointer;
+  transition: background-color var(--nova-transition), transform var(--nova-transition);
+}
+
+.nova-hero-dot.is-active {
+  background-color: var(--nova-blue-600);
+  transform: scale(1.15);
+}

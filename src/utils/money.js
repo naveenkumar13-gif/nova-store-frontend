@@ -5,13 +5,21 @@ const usdFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
+const inrFormatter = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
 /**
- * Formats a numeric price in USD as a documented demo assumption.
+ * Formats a numeric price in the specified currency (USD or INR).
  */
-export function formatCurrency(amount) {
+export function formatCurrency(amount, currency = 'USD') {
   const numeric = Number(amount);
-  if (!Number.isFinite(numeric)) {
-    return usdFormatter.format(0);
+  const safe = Number.isFinite(numeric) ? numeric : 0;
+  if (currency === 'INR') {
+    return inrFormatter.format(safe);
   }
-  return usdFormatter.format(numeric);
+  return usdFormatter.format(safe);
 }
