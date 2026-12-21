@@ -190,6 +190,42 @@ export function mapProduct(raw) {
   const stock = Number.isFinite(Number(raw.stock)) ? Math.max(0, Math.floor(Number(raw.stock))) : 0;
   const rating = toFiniteNumber(raw.rating);
   const reviewCount = toFiniteNumber(raw.reviewCount);
+  const sku = typeof raw.sku === 'string' && raw.sku.trim() ? raw.sku.trim() : undefined;
+  const availabilityStatus =
+    typeof raw.availabilityStatus === 'string' && raw.availabilityStatus.trim()
+      ? raw.availabilityStatus.trim()
+      : undefined;
+  const warrantyInformation =
+    typeof raw.warrantyInformation === 'string' && raw.warrantyInformation.trim()
+      ? raw.warrantyInformation.trim()
+      : undefined;
+  const shippingInformation =
+    typeof raw.shippingInformation === 'string' && raw.shippingInformation.trim()
+      ? raw.shippingInformation.trim()
+      : undefined;
+  const returnPolicy =
+    typeof raw.returnPolicy === 'string' && raw.returnPolicy.trim()
+      ? raw.returnPolicy.trim()
+      : undefined;
+  const weight = toFiniteNumber(raw.weight);
+  const dimensions =
+    raw.dimensions &&
+    typeof raw.dimensions === 'object' &&
+    toFiniteNumber(raw.dimensions.width) !== null &&
+    toFiniteNumber(raw.dimensions.height) !== null &&
+    toFiniteNumber(raw.dimensions.depth) !== null
+      ? {
+          width: toFiniteNumber(raw.dimensions.width),
+          height: toFiniteNumber(raw.dimensions.height),
+          depth: toFiniteNumber(raw.dimensions.depth),
+        }
+      : undefined;
+  const rawMinOrder = toFiniteNumber(raw.minimumOrderQuantity);
+  const minimumOrderQuantity =
+    rawMinOrder !== null && rawMinOrder >= 1 ? Math.floor(rawMinOrder) : undefined;
+  const tags = Array.isArray(raw.tags)
+    ? raw.tags.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim())
+    : [];
 
   const highlights = Array.isArray(raw.highlights)
     ? raw.highlights.filter((item) => typeof item === 'string' && item.trim()).map((item) => item.trim())
@@ -205,6 +241,15 @@ export function mapProduct(raw) {
     description: typeof raw.description === 'string' ? raw.description.trim() : '',
     category,
     brand,
+    ...(sku ? { sku } : {}),
+    ...(availabilityStatus ? { availabilityStatus } : {}),
+    ...(warrantyInformation ? { warrantyInformation } : {}),
+    ...(shippingInformation ? { shippingInformation } : {}),
+    ...(returnPolicy ? { returnPolicy } : {}),
+    ...(weight !== null && weight > 0 ? { weight } : {}),
+    ...(dimensions ? { dimensions } : {}),
+    ...(minimumOrderQuantity ? { minimumOrderQuantity } : {}),
+    ...(tags.length > 0 ? { tags } : {}),
     price,
     ...(originalPrice !== undefined ? { originalPrice } : {}),
     ...(discountPercent !== undefined ? { discountPercent } : {}),

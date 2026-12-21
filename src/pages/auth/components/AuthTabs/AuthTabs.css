@@ -1,0 +1,28 @@
+.nova-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--nova-border);
+  margin-bottom: 1.5rem;
+}
+
+.nova-auth-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--nova-text-secondary);
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition: color var(--nova-transition), border-color var(--nova-transition);
+}
+
+.nova-auth-tab-btn:hover {
+  color: var(--nova-blue-600);
+}
+
+.nova-auth-tab-btn.is-active {
+  color: var(--nova-text-primary);
+  border-bottom-color: var(--nova-blue-600);
+}

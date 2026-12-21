@@ -1,0 +1,96 @@
+.nova-auth-shell {
+  max-width: 980px;
+  margin: 0.75rem auto 1.5rem;
+}
+
+.nova-auth-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--nova-white);
+  border: 1px solid var(--nova-border);
+  border-radius: 1.15rem;
+  box-shadow: var(--nova-shadow-md);
+  overflow: hidden;
+  width: 100%;
+}
+
+.nova-auth-left {
+  width: 100%;
+}
+
+.nova-auth-right {
+  width: 100%;
+  padding: 1.75rem 1.35rem 2rem;
+  background-color: var(--nova-white);
+}
+
+@media (min-width: 768px) {
+  .nova-auth-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .nova-auth-left {
+    flex: 0 0 42%;
+    max-width: 42%;
+  }
+
+  .nova-auth-right {
+    flex: 1 1 58%;
+    padding: 2.25rem 2.25rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .nova-auth-left {
+    flex: 0 0 43%;
+    max-width: 43%;
+  }
+
+  .nova-auth-right {
+    flex: 1 1 57%;
+    padding: 2.5rem 3rem;
+  }
+}
+
+.nova-password-toggle {
+  border: none;
+  background: transparent;
+  color: var(--nova-text-muted);
+  padding: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color var(--nova-transition);
+}
+
+.nova-password-toggle:hover {
+  color: var(--nova-blue-600);
+}
+
+.nova-auth-link {
+  color: var(--nova-blue-600);
+}
+
+.nova-auth-link:hover {
+  color: var(--nova-blue-700);
+  text-decoration: underline !important;
+}
+
+.nova-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--nova-text-muted);
+  font-size: 0.88rem;
+  margin: 0.25rem 0;
+}
+
+.nova-auth-divider::before,
+.nova-auth-divider::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: var(--nova-border);
+}

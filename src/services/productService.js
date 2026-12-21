@@ -354,7 +354,14 @@ function normalizeApiItemToInr(item) {
   let resolvedCategory = item.category;
   const lowerTitle = item.name.toLowerCase();
   if (item.category === 'mobile-accessories') {
-    if (lowerTitle.includes('airpod') || lowerTitle.includes('earphone') || lowerTitle.includes('headphone')) {
+    if (
+      lowerTitle.includes('airpod') ||
+      lowerTitle.includes('earphone') ||
+      lowerTitle.includes('headphone') ||
+      lowerTitle.includes('speaker') ||
+      lowerTitle.includes('homepod') ||
+      lowerTitle.includes('echo')
+    ) {
       resolvedCategory = 'audio';
     } else if (lowerTitle.includes('watch')) {
       resolvedCategory = 'wearables';

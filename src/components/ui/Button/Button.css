@@ -1,0 +1,48 @@
+.nova-ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.68rem 1.25rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+  border-radius: var(--nova-radius-sm);
+  transition: background-color var(--nova-transition), border-color var(--nova-transition),
+    color var(--nova-transition);
+}
+
+.nova-ui-btn-primary {
+  background-color: var(--nova-blue-600);
+  border-color: var(--nova-blue-600);
+  color: var(--nova-white);
+}
+
+.nova-ui-btn-primary:hover:not(:disabled) {
+  background-color: var(--nova-blue-700);
+  border-color: var(--nova-blue-700);
+  color: var(--nova-white);
+}
+
+.nova-ui-btn-google {
+  background-color: var(--nova-white);
+  border: 1.5px solid var(--nova-border-strong);
+  color: var(--nova-text-primary);
+  font-weight: 600;
+}
+
+.nova-ui-btn-google:hover:not(:disabled) {
+  background-color: var(--nova-card-subtle);
+  border-color: var(--nova-text-muted);
+  color: var(--nova-text-primary);
+}
+
+.nova-ui-btn-outline {
+  background-color: var(--nova-white);
+  border: 1.5px solid var(--nova-blue-600);
+  color: var(--nova-blue-600);
+}
+
+.nova-ui-btn-outline:hover:not(:disabled) {
+  background-color: var(--nova-blue-50);
+  color: var(--nova-blue-700);
+}

@@ -1,0 +1,70 @@
+.nova-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.nova-form-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--nova-text-primary);
+  margin: 0;
+}
+
+.nova-input-group {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--nova-border-strong);
+  border-radius: var(--nova-radius-sm);
+  background-color: var(--nova-white);
+  padding: 0 0.75rem;
+  transition: border-color var(--nova-transition), box-shadow var(--nova-transition);
+}
+
+.nova-input-group:focus-within {
+  border-color: var(--nova-blue-600);
+  box-shadow: 0 0 0 3px rgba(13, 91, 255, 0.12);
+}
+
+.nova-input-group.has-error {
+  border-color: var(--nova-danger);
+}
+
+.nova-input-group.has-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.nova-input-icon {
+  color: var(--nova-text-muted);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-right: 0.6rem;
+}
+
+.nova-input-control {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0.62rem 0;
+  font-size: 0.94rem;
+  color: var(--nova-text-primary);
+  width: 100%;
+}
+
+.nova-input-control::placeholder {
+  color: var(--nova-text-muted);
+}
+
+.nova-input-trailing {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 0.4rem;
+}
+
+.nova-input-error {
+  font-size: 0.82rem;
+  color: var(--nova-danger);
+  font-weight: 500;
+}

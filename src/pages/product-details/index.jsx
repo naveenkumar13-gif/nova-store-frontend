@@ -54,16 +54,19 @@ function ProductDetailsContent({ product }) {
 
   const initialColor = product.colors?.[0] || null;
   const initialVariant = product.variants?.[0] || null;
+  const initialStock = initialVariant?.stock ?? product.stock ?? 0;
+  const minOrderQty =
+    typeof product.minimumOrderQuantity === 'number' && product.minimumOrderQuantity > 1
+      ? product.minimumOrderQuantity
+      : 1;
+  const effectiveMinQty = initialStock > 0 ? Math.min(minOrderQty, initialStock) : 1;
 
   const [selectedImage, setSelectedImage] = useState(
     () => product.images?.[0] || product.thumbnail
   );
   const [selectedColor, setSelectedColor] = useState(initialColor);
   const [selectedVariant, setSelectedVariant] = useState(initialVariant);
-  const [quantity, setQuantity] = useState(() => {
-    const stock = initialVariant?.stock ?? product.stock;
-    return stock > 0 ? 1 : 0;
-  });
+  const [quantity, setQuantity] = useState(() => (initialStock > 0 ? effectiveMinQty : 0));
   const [cartNotice, setCartNotice] = useState('');
 
   const activePrice = selectedVariant?.price ?? product.price;
@@ -73,6 +76,9 @@ function ProductDetailsContent({ product }) {
   const hasPrice = typeof activePrice === 'number' && Number.isFinite(activePrice);
   const isOutOfStock = activeStock <= 0;
   const isPurchaseDisabled = isOutOfStock || !hasPrice;
+  const activeMinQty = isOutOfStock ? 1 : Math.min(minOrderQty, activeStock);
+  const availabilityLabel =
+    product.availabilityStatus || (isOutOfStock ? 'Out of Stock' : 'In Stock');
 
   const displayTitle = selectedVariant?.storage
     ? `${product.name} (${selectedVariant.storage})`
@@ -93,7 +99,8 @@ function ProductDetailsContent({ product }) {
     setSelectedVariant(variant);
     setQuantity((prev) => {
       if (variant.stock <= 0) return 0;
-      return Math.max(1, Math.min(variant.stock, prev || 1));
+      const nextMin = Math.min(minOrderQty, variant.stock);
+      return Math.max(nextMin, Math.min(variant.stock, prev || nextMin));
     });
     setCartNotice('');
   };
@@ -156,6 +163,12 @@ function ProductDetailsContent({ product }) {
         {/* Right column: Product info & actions */}
         <div className="col-12 col-lg-6 d-flex flex-column gap-3">
           <div>
+            {(product.brand || product.sku) && (
+              <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
+                {product.brand && <span className="nova-detail-brand">{product.brand}</span>}
+                {product.sku && <span className="nova-detail-sku">SKU: {product.sku}</span>}
+              </div>
+            )}
             <h1 className="nova-detail-title mb-2">{displayTitle}</h1>
             <ProductRatingRow
               rating={product.rating}
@@ -206,12 +219,19 @@ function ProductDetailsContent({ product }) {
               <span
                 className={`fw-semibold ms-1 ${isOutOfStock ? 'text-danger' : 'text-success'}`}
               >
-                {isOutOfStock ? '(Out of stock)' : `(${activeStock} available)`}
+                {isOutOfStock
+                  ? `(${availabilityLabel})`
+                  : `(${availabilityLabel} · ${activeStock} available)`}
               </span>
+              {minOrderQty > 1 && !isOutOfStock && (
+                <span className="text-secondary fw-normal ms-2">
+                  (Min. order: {activeMinQty})
+                </span>
+              )}
             </div>
             <QuantitySelector
               value={quantity}
-              min={1}
+              min={activeMinQty}
               max={activeStock}
               disabled={isPurchaseDisabled}
               onChange={setQuantity}
@@ -245,6 +265,48 @@ function ProductDetailsContent({ product }) {
               <Link to="/cart" className="fw-semibold alert-link">
                 View Cart
               </Link>
+            </div>
+          )}
+
+          {(product.warrantyInformation ||
+            product.shippingInformation ||
+            product.returnPolicy ||
+            product.weight ||
+            product.dimensions) && (
+            <div className="nova-detail-meta-card">
+              {product.shippingInformation && (
+                <div className="nova-detail-meta-row">
+                  <span className="nova-detail-meta-label">Shipping</span>
+                  <span className="nova-detail-meta-value">{product.shippingInformation}</span>
+                </div>
+              )}
+              {product.warrantyInformation && (
+                <div className="nova-detail-meta-row">
+                  <span className="nova-detail-meta-label">Warranty</span>
+                  <span className="nova-detail-meta-value">{product.warrantyInformation}</span>
+                </div>
+              )}
+              {product.returnPolicy && (
+                <div className="nova-detail-meta-row">
+                  <span className="nova-detail-meta-label">Returns</span>
+                  <span className="nova-detail-meta-value">{product.returnPolicy}</span>
+                </div>
+              )}
+              {(product.weight || product.dimensions) && (
+                <div className="nova-detail-meta-row">
+                  <span className="nova-detail-meta-label">Dimensions / Weight</span>
+                  <span className="nova-detail-meta-value">
+                    {[
+                      product.dimensions
+                        ? `${product.dimensions.width} × ${product.dimensions.height} × ${product.dimensions.depth} cm`
+                        : null,
+                      product.weight ? `${product.weight} g` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </div>
+              )}
             </div>
           )}
         </div>
