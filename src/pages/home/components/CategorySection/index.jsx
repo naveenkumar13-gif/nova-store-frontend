@@ -1,42 +1,36 @@
 import SectionHeading from '../../../../components/SectionHeading';
 import CategoryCard from '../../../../components/CategoryCard';
-import iphoneImg from '../../../../assets/products/iphone-15.jpg';
-import macbookImg from '../../../../assets/products/macbook-air.jpg';
-import headphonesImg from '../../../../assets/products/sony-headphones.jpg';
-import smartwatchImg from '../../../../assets/products/smartwatch-pro.jpg';
-import accessoriesImg from '../../../../assets/products/accessories-kit.jpg';
-import homeTechImg from '../../../../assets/products/home-tech-speaker.jpg';
 import './CategorySection.css';
 
 const HOME_CATEGORIES = [
   {
     label: 'Mobiles',
-    image: iphoneImg,
+    image: '/assets/products/iphone-15.jpg',
     to: '/products?category=smartphones',
   },
   {
     label: 'Laptops',
-    image: macbookImg,
+    image: '/assets/products/macbook-air.jpg',
     to: '/products?category=laptops',
   },
   {
     label: 'Audio',
-    image: headphonesImg,
+    image: '/assets/products/sony-headphones.jpg',
     to: '/products?category=audio',
   },
   {
     label: 'Wearables',
-    image: smartwatchImg,
+    image: '/assets/products/smartwatch-pro.jpg',
     to: '/products?category=wearables',
   },
   {
     label: 'Accessories',
-    image: accessoriesImg,
+    image: '/assets/products/accessories-kit.jpg',
     to: '/products?category=mobile-accessories',
   },
   {
     label: 'Home Tech',
-    image: homeTechImg,
+    image: '/assets/products/home-tech-speaker.jpg',
     to: '/products?category=tablets',
   },
 ];
