@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCart } from '../../hooks/useCart';
+import { useToast } from '../../hooks/useToast';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { createBackendOrder } from '../../services/checkoutService';
 import { normalizeBackendError } from '../../services/httpClient';
@@ -34,6 +35,7 @@ export default function CheckoutPage() {
     description: 'Complete shipping details, select a payment method, and review your NOVA STORE order.',
   });
   const { items, totals, appliedCoupon, refreshCart } = useCart();
+  const toast = useToast();
   const prefersReducedMotion = useReducedMotion();
 
   const [step, setStep] = useState(1);
@@ -67,9 +69,11 @@ export default function CheckoutPage() {
       });
       setConfirmedOrder(order);
       await refreshCart({ silent: true });
+      toast.success(`Order ${order.order_number} placed successfully!`);
     } catch (err) {
       const normalized = normalizeBackendError(err);
       setSubmitError(normalized.message);
+      toast.error(normalized.message);
     } finally {
       setIsSubmitting(false);
     }

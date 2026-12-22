@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import { CartIcon, NovaBrandIcon, UserIcon } from '../Icons';
 import SearchBar from '../SearchBar';
 import Navigation from '../Navigation';
@@ -10,9 +11,24 @@ import './Header.css';
  * Row 1: Brand logo, wide search bar with blue search button, Login, and Cart badge.
  * Row 2: Categories button + primary navigation links.
  */
+function getUserInitials(user) {
+  const name = user?.name?.trim();
+  if (name) {
+    const parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  const email = user?.email?.trim();
+  return email ? email[0].toUpperCase() : 'U';
+}
+
 export default function Header({ cartCount = 0 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+  const userInitials = isAuthenticated ? getUserInitials(user) : '';
 
   const handleSearchSubmit = (event) => {
     event.preventDefault();
@@ -38,10 +54,21 @@ export default function Header({ cartCount = 0 }) {
           </div>
 
           <div className="col-6 col-md-auto order-md-3 ms-md-auto d-flex align-items-center justify-content-end gap-3">
-            <Link to="/login" className="nova-header-action">
-              <UserIcon size={19} />
-              <span>Login</span>
-            </Link>
+            {isAuthenticated ? (
+              <Link
+                to="/account"
+                className="nova-user-avatar"
+                title={user?.name || user?.email || 'Account'}
+                aria-label={`Account (${user?.name || user?.email || 'User'})`}
+              >
+                {userInitials}
+              </Link>
+            ) : (
+              <Link to="/login" className="nova-header-action">
+                <UserIcon size={19} />
+                <span>Login</span>
+              </Link>
+            )}
 
             <Link
               to="/cart"

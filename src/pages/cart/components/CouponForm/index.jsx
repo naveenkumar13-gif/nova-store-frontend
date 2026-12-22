@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TagIcon } from '../../../../components/Icons';
+import { useToast } from '../../../../hooks/useToast';
 import './CouponForm.css';
 
 /**
@@ -7,8 +8,8 @@ import './CouponForm.css';
  */
 export default function CouponForm({ appliedCoupon, onApplyCoupon, onRemoveCoupon }) {
   const [code, setCode] = useState(appliedCoupon?.code || '');
-  const [feedback, setFeedback] = useState(null);
   const [isApplying, setIsApplying] = useState(false);
+  const toast = useToast();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -16,9 +17,9 @@ export default function CouponForm({ appliedCoupon, onApplyCoupon, onRemoveCoupo
     try {
       const result = await onApplyCoupon(code);
       if (result.valid) {
-        setFeedback({ type: 'success', message: `Applied ${result.coupon.code}: ${result.coupon.label}` });
+        toast.success(`Applied ${result.coupon.code}: ${result.coupon.label}`);
       } else {
-        setFeedback({ type: 'error', message: result.error });
+        toast.error(result.error);
       }
     } finally {
       setIsApplying(false);
@@ -28,7 +29,7 @@ export default function CouponForm({ appliedCoupon, onApplyCoupon, onRemoveCoupo
   const handleRemove = () => {
     onRemoveCoupon();
     setCode('');
-    setFeedback(null);
+    toast.info('Coupon removed.');
   };
 
   return (
@@ -63,22 +64,12 @@ export default function CouponForm({ appliedCoupon, onApplyCoupon, onRemoveCoupo
           value={code}
           onChange={(e) => {
             setCode(e.target.value);
-            if (feedback) setFeedback(null);
           }}
         />
         <button type="submit" className="btn nova-coupon-apply-btn" disabled={isApplying}>
           {isApplying ? 'Applying...' : 'Apply'}
         </button>
       </form>
-
-      {feedback && (
-        <div
-          className={`small mt-2 ${feedback.type === 'success' ? 'text-success fw-medium' : 'text-danger'}`}
-          role="status"
-        >
-          {feedback.message}
-        </div>
-      )}
     </section>
   );
 }

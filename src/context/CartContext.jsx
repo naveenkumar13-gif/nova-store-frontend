@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CartContext } from './cartContextInstance';
+import { useToast } from '../hooks/useToast';
 import { backendClient, normalizeBackendError } from '../services/httpClient';
 import {
   addCartItemRequest,
@@ -35,6 +36,7 @@ export function CartProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isMutating, setIsMutating] = useState(false);
   const [error, setError] = useState('');
+  const toast = useToast();
 
   const applyCartPayload = useCallback((payload) => {
     const mappedItems = Array.isArray(payload?.items)
@@ -110,16 +112,18 @@ export function CartProvider({ children }) {
       try {
         const payload = await addCartItemRequest({ productId: product.id, quantity });
         applyCartPayload(payload);
+        toast.success(`Added ${product.name || 'item'} to cart.`);
         return { ok: true };
       } catch (err) {
         const normalized = normalizeBackendError(err);
         setError(normalized.message);
+        toast.error(normalized.message);
         return { ok: false, message: normalized.message };
       } finally {
         setIsMutating(false);
       }
     },
-    [applyCartPayload]
+    [applyCartPayload, toast]
   );
 
   const buyNowItem = useCallback(
@@ -140,11 +144,12 @@ export function CartProvider({ children }) {
       } catch (err) {
         const normalized = normalizeBackendError(err);
         setError(normalized.message);
+        toast.error(normalized.message);
       } finally {
         setIsMutating(false);
       }
     },
-    [applyCartPayload]
+    [applyCartPayload, toast]
   );
 
   const removeItem = useCallback(
@@ -157,11 +162,12 @@ export function CartProvider({ children }) {
       } catch (err) {
         const normalized = normalizeBackendError(err);
         setError(normalized.message);
+        toast.error(normalized.message);
       } finally {
         setIsMutating(false);
       }
     },
-    [applyCartPayload]
+    [applyCartPayload, toast]
   );
 
   const clearCart = useCallback(async () => {

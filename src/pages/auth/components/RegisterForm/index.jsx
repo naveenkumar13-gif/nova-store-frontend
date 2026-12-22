@@ -10,6 +10,7 @@ import {
 import FormInput from '../../../../components/ui/FormInput';
 import Button from '../../../../components/ui/Button';
 import { validateRegisterForm } from '../../../../utils/validation';
+import { useToast } from '../../../../hooks/useToast';
 import { registerWithEmail, signInWithGoogle } from '../../../../services/authService';
 
 /**
@@ -23,12 +24,11 @@ export default function RegisterForm({ onSwitchToLogin, onAuthSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
-  const [notice, setNotice] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const toast = useToast();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setNotice(null);
 
     const validationErrors = validateRegisterForm({
       name,
@@ -45,9 +45,10 @@ export default function RegisterForm({ onSwitchToLogin, onAuthSuccess }) {
     try {
       const result = await registerWithEmail({ name, email, password });
       if (result.ok) {
+        toast.success(result.message || 'Account created successfully.');
         onAuthSuccess(result.user, result.message || 'Account created successfully.');
       } else {
-        setNotice({ type: 'danger', message: result.message });
+        toast.error(result.message);
       }
     } finally {
       setIsSubmitting(false);
@@ -56,7 +57,7 @@ export default function RegisterForm({ onSwitchToLogin, onAuthSuccess }) {
 
   const handleGoogleSignIn = async () => {
     const result = await signInWithGoogle();
-    setNotice({ type: 'info', message: result.message });
+    toast.info(result.message);
   };
 
   return (
@@ -149,12 +150,6 @@ export default function RegisterForm({ onSwitchToLogin, onAuthSuccess }) {
         <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
           {isSubmitting ? 'Creating Account...' : 'Create Account'}
         </Button>
-
-        {notice && (
-          <div className="alert alert-info py-2 px-3 small mb-0" role="status">
-            {notice.message}
-          </div>
-        )}
 
         <div className="nova-auth-divider">
           <span>or</span>

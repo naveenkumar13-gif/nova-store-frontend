@@ -9,6 +9,7 @@ import {
 import FormInput from '../../../../components/ui/FormInput';
 import Button from '../../../../components/ui/Button';
 import { validateLoginForm } from '../../../../utils/validation';
+import { useToast } from '../../../../hooks/useToast';
 import {
   requestPasswordReset,
   signInWithEmail,
@@ -23,12 +24,11 @@ export default function LoginForm({ onSwitchToRegister, onAuthSuccess }) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
-  const [notice, setNotice] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const toast = useToast();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setNotice(null);
 
     const validationErrors = validateLoginForm({ email, password });
     setErrors(validationErrors);
@@ -40,9 +40,10 @@ export default function LoginForm({ onSwitchToRegister, onAuthSuccess }) {
     try {
       const result = await signInWithEmail({ email, password });
       if (result.ok) {
+        toast.success(result.message || 'Signed in successfully.');
         onAuthSuccess(result.user, result.message || 'Signed in successfully.');
       } else {
-        setNotice({ type: 'danger', message: result.message });
+        toast.error(result.message);
       }
     } finally {
       setIsSubmitting(false);
@@ -51,12 +52,12 @@ export default function LoginForm({ onSwitchToRegister, onAuthSuccess }) {
 
   const handleForgotPassword = async () => {
     const result = await requestPasswordReset();
-    setNotice({ type: 'info', message: result.message });
+    toast.info(result.message);
   };
 
   const handleGoogleSignIn = async () => {
     const result = await signInWithGoogle();
-    setNotice({ type: 'info', message: result.message });
+    toast.info(result.message);
   };
 
   return (
@@ -116,12 +117,6 @@ export default function LoginForm({ onSwitchToRegister, onAuthSuccess }) {
         <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
           {isSubmitting ? 'Signing In...' : 'Sign In'}
         </Button>
-
-        {notice && (
-          <div className="alert alert-info py-2 px-3 small mb-0" role="status">
-            {notice.message}
-          </div>
-        )}
 
         <div className="nova-auth-divider">
           <span>or</span>

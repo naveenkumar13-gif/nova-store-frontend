@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { fetchOrderHistory } from '../../services/checkoutService';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
+import { useToast } from '../../hooks/useToast';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { formatCurrency } from '../../utils/money';
 import AuthBanner from './components/AuthBanner';
@@ -28,6 +29,7 @@ export default function AuthPage({ initialTab = 'login' }) {
   const location = useLocation();
   const { user: currentUser, isAuthLoading, setAuthUser, logout } = useAuth();
   const { refreshCart } = useCart();
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState(initialTab);
 
   usePageMeta({
@@ -87,6 +89,7 @@ export default function AuthPage({ initialTab = 'login' }) {
     setOrders([]);
     setStatusMessage('');
     await refreshCart({ silent: true });
+    toast.info('Signed out successfully.');
   };
 
   return (
