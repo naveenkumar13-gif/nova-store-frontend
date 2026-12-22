@@ -35,13 +35,6 @@ export const ELECTRONICS_CATEGORIES = [
   },
 ];
 
-export const DUMMYJSON_ELECTRONICS_SLUGS = [
-  'smartphones',
-  'laptops',
-  'tablets',
-  'mobile-accessories',
-];
-
 export const ALLOWED_CATEGORY_SLUGS = ELECTRONICS_CATEGORIES.map((cat) => cat.slug);
 
 const CATEGORY_MAP = new Map(ELECTRONICS_CATEGORIES.map((cat) => [cat.slug, cat]));

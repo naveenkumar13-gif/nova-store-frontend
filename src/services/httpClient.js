@@ -1,20 +1,9 @@
 import axios from 'axios';
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim() || 'https://dummyjson.com';
-
 const BACKEND_API_BASE_URL =
   import.meta.env.VITE_BACKEND_API_URL?.trim() || 'http://localhost:5000/api';
 
 const DEFAULT_TIMEOUT_MS = 10000;
-
-export const httpClient = axios.create({
-  baseURL: API_BASE_URL,
-  timeout: DEFAULT_TIMEOUT_MS,
-  headers: {
-    Accept: 'application/json',
-  },
-});
 
 export const backendClient = axios.create({
   baseURL: BACKEND_API_BASE_URL,

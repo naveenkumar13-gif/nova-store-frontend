@@ -309,7 +309,7 @@ export function mapProduct(raw) {
 }
 
 /**
- * Normalizes a DummyJSON product list envelope into { items, total, skip, limit }.
+ * Normalizes a product list envelope into { items, total, skip, limit }.
  */
 export function mapProductList(payload) {
   const rawProducts = Array.isArray(payload?.products) ? payload.products : [];
