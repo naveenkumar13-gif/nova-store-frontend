@@ -1,4 +1,4 @@
-import { getCategoryLabel } from '../config/categories';
+import { getCategoryLabel } from '../config/categories.js';
 
 /**
  * Inline SVG data URI used as a local fallback image without network retries.
@@ -131,28 +131,43 @@ function buildSpecifications(raw, { category, brand, stock }) {
   return specs;
 }
 
+function parseImages(rawImages) {
+  let list = rawImages;
+  if (typeof rawImages === 'string') {
+    try {
+      list = JSON.parse(rawImages);
+    } catch {
+      list = [];
+    }
+  }
+  if (!Array.isArray(list)) {
+    return [];
+  }
+  return Array.from(
+    new Set(
+      list
+        .filter((src) => typeof src === 'string' && src.trim().length > 0)
+        .map((src) => src.trim())
+    )
+  );
+}
+
 /**
- * Normalizes a single DummyJSON (or future API) product payload into the NOVA STORE model.
+ * Normalizes a backend (or API) product payload into the NOVA STORE model.
  */
 export function mapProduct(raw) {
   if (!raw || typeof raw !== 'object') {
     return null;
   }
 
-  const images = Array.isArray(raw.images)
-    ? Array.from(
-        new Set(
-          raw.images
-            .filter((src) => typeof src === 'string' && src.trim().length > 0)
-            .map((src) => src.trim())
-        )
-      )
-    : [];
+  const images = parseImages(raw.images);
+  const rawThumbnail =
+    typeof raw.thumbnail === 'string' && raw.thumbnail.trim() ? raw.thumbnail.trim() : null;
+  const rawImageUrl =
+    typeof raw.image_url === 'string' && raw.image_url.trim() ? raw.image_url.trim() : null;
 
-  const thumbnail =
-    typeof raw.thumbnail === 'string' && raw.thumbnail.trim()
-      ? raw.thumbnail.trim()
-      : images[0] || FALLBACK_PRODUCT_IMAGE;
+  const image = rawThumbnail || images[0] || rawImageUrl || null;
+  const thumbnail = image || FALLBACK_PRODUCT_IMAGE;
 
   const reviews = Array.isArray(raw.reviews)
     ? raw.reviews.map((rev, idx) => {
@@ -281,6 +296,7 @@ export function mapProduct(raw) {
     rating: rating !== null ? rating : undefined,
     reviewCount: reviewCount !== null ? Math.max(0, Math.floor(reviewCount)) : reviews.length,
     stock,
+    image: thumbnail,
     thumbnail,
     images: images.length > 0 ? images : [thumbnail],
     highlights,

@@ -18,17 +18,42 @@ const BACKEND_SORT_MAP = {
   newest: 'newest',
 };
 
-function buildFacets(products) {
+function buildFacets(allProducts, { q = '', categories = [], minPrice, maxPrice }) {
+  const lowerQ = q.trim().toLowerCase();
+  const safeMin = minPrice !== undefined && Number(minPrice) > 0 ? Number(minPrice) : 0;
+  const safeMax = maxPrice !== undefined && Number(maxPrice) > 0 ? Number(maxPrice) : Infinity;
+
+  const searchFiltered = allProducts.filter((item) => {
+    if (!lowerQ) return true;
+    return (
+      item.name.toLowerCase().includes(lowerQ) ||
+      item.description.toLowerCase().includes(lowerQ) ||
+      (item.brand && item.brand.toLowerCase().includes(lowerQ)) ||
+      item.category.toLowerCase().includes(lowerQ)
+    );
+  });
+
   const categoryCounts = {};
   for (const cat of ELECTRONICS_CATEGORIES) {
     categoryCounts[cat.slug] = 0;
   }
 
-  const brandMap = new Map();
-  for (const item of products) {
-    if (Object.prototype.hasOwnProperty.call(categoryCounts, item.category)) {
-      categoryCounts[item.category] += 1;
+  for (const item of searchFiltered) {
+    if (item.price >= safeMin && item.price <= safeMax) {
+      if (Object.prototype.hasOwnProperty.call(categoryCounts, item.category)) {
+        categoryCounts[item.category] += 1;
+      }
     }
+  }
+
+  const categoryPriceFiltered = searchFiltered.filter((item) => {
+    const catOk = categories.length === 0 || categories.includes(item.category);
+    const priceOk = item.price >= safeMin && item.price <= safeMax;
+    return catOk && priceOk;
+  });
+
+  const brandMap = new Map();
+  for (const item of categoryPriceFiltered) {
     if (item.brand) {
       brandMap.set(item.brand, (brandMap.get(item.brand) || 0) + 1);
     }
@@ -41,7 +66,7 @@ function buildFacets(products) {
   const ratingThresholds = [4.5, 4, 3, 2];
   const ratingFacets = ratingThresholds.map((threshold) => ({
     threshold,
-    count: products.filter((item) => (item.rating ?? 0) >= threshold).length,
+    count: categoryPriceFiltered.filter((item) => (item.rating ?? 0) >= threshold).length,
   }));
 
   return { categoryCounts, brandFacets, ratingFacets };
@@ -74,10 +99,11 @@ export async function getProducts({
   const safePage = Math.max(1, Math.floor(Number(page) || 1));
   const safeLimit = Math.max(1, Math.floor(Number(pageSize) || DEFAULT_PAGE_SIZE));
   const backendSort = BACKEND_SORT_MAP[sort] || 'newest';
+  const hasMultiSelect = categories.length > 1 || brands.length > 1;
 
   const params = {
-    page: safePage,
-    limit: safeLimit,
+    page: hasMultiSelect ? 1 : safePage,
+    limit: hasMultiSelect ? 100 : safeLimit,
     sort: backendSort,
   };
 
@@ -91,15 +117,41 @@ export async function getProducts({
   try {
     const [listRes, facetRes] = await Promise.all([
       backendClient.get('/products', { params, signal }),
-      backendClient.get('/products', { params: { limit: 100 }, signal }),
+      backendClient.get('/products', { params: { limit: 100, sort: backendSort }, signal }),
     ]);
 
     const rawProducts = listRes?.data?.data?.products ?? [];
     const pagination = listRes?.data?.data?.pagination ?? {};
-    const items = rawProducts.map(mapProduct).filter(Boolean);
+    let items = rawProducts.map(mapProduct).filter(Boolean);
 
     const allMapped = (facetRes?.data?.data?.products ?? []).map(mapProduct).filter(Boolean);
-    const facets = buildFacets(allMapped);
+    const facets = buildFacets(allMapped, { q, categories, minPrice, maxPrice });
+
+    if (hasMultiSelect) {
+      if (categories.length > 0) {
+        items = items.filter((item) => categories.includes(item.category));
+      }
+      if (brands.length > 0) {
+        const lowerBrands = brands.map((b) => b.toLowerCase());
+        items = items.filter(
+          (item) => item.brand && lowerBrands.includes(item.brand.toLowerCase())
+        );
+      }
+      const total = items.length;
+      const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+      const clampedPage = Math.min(safePage, totalPages);
+      const skip = (clampedPage - 1) * safeLimit;
+
+      return {
+        items: items.slice(skip, skip + safeLimit),
+        total,
+        skip,
+        limit: safeLimit,
+        page: clampedPage,
+        totalPages,
+        facets,
+      };
+    }
 
     const total = Number(pagination.total) || items.length;
     const totalPages = Math.max(1, Number(pagination.totalPages) || 1);

@@ -48,7 +48,7 @@ export default function ProductCard({ product, showAddToCart = false }) {
 
       <Link to={`/products/${product.id}`} className="nova-product-media" tabIndex={-1}>
         <img
-          src={product.thumbnail}
+          src={product.image || product.thumbnail}
           alt={product.name}
           className="nova-product-img"
           loading="lazy"
