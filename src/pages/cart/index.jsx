@@ -25,6 +25,9 @@ export default function CartPage() {
     cartCount,
     totals,
     appliedCoupon,
+    isLoading,
+    error,
+    clearError,
     updateQuantity,
     removeItem,
     applyCoupon,
@@ -54,7 +57,19 @@ export default function CartPage() {
         </div>
       )}
 
-      {items.length === 0 ? (
+      {error && (
+        <div className="alert alert-danger py-2 px-3 small mb-0 d-flex justify-content-between align-items-center" role="alert">
+          <span>{error}</span>
+          <button type="button" className="btn-close btn-sm" aria-label="Dismiss" onClick={clearError} />
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="py-4 text-center text-secondary small" role="status">
+          <div className="spinner-border spinner-border-sm text-primary me-2" aria-hidden="true" />
+          Loading your cart...
+        </div>
+      ) : items.length === 0 ? (
         <div className="py-3">
           <EmptyState
             icon={<CartIcon size={32} />}

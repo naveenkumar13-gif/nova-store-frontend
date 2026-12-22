@@ -3,7 +3,8 @@ import { Link, Navigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCart } from '../../hooks/useCart';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { submitDemoOrder } from '../../services/checkoutService';
+import { createBackendOrder } from '../../services/checkoutService';
+import { normalizeBackendError } from '../../services/httpClient';
 import CheckoutStepper from './components/CheckoutStepper';
 import ShippingForm from './components/ShippingForm';
 import PaymentMethod from './components/PaymentMethod';
@@ -32,13 +33,14 @@ export default function CheckoutPage() {
     title: 'Checkout — NOVA STORE',
     description: 'Complete shipping details, select a payment method, and review your NOVA STORE order.',
   });
-  const { items, totals, appliedCoupon, clearCart } = useCart();
+  const { items, totals, appliedCoupon, refreshCart } = useCart();
   const prefersReducedMotion = useReducedMotion();
 
   const [step, setStep] = useState(1);
   const [shipping, setShipping] = useState(INITIAL_SHIPPING);
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
   if (items.length === 0 && !confirmedOrder) {
@@ -56,16 +58,18 @@ export default function CheckoutPage() {
   const handlePlaceOrder = async () => {
     if (isSubmitting || items.length === 0) return;
     setIsSubmitting(true);
+    setSubmitError('');
     try {
-      const confirmation = await submitDemoOrder({
+      const order = await createBackendOrder({
         shipping,
         paymentMethod,
-        items,
-        totals,
         appliedCoupon,
       });
-      setConfirmedOrder(confirmation);
-      clearCart();
+      setConfirmedOrder(order);
+      await refreshCart({ silent: true });
+    } catch (err) {
+      const normalized = normalizeBackendError(err);
+      setSubmitError(normalized.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -106,6 +110,12 @@ export default function CheckoutPage() {
       </nav>
 
       <h1 className="nova-checkout-title">Checkout</h1>
+
+      {submitError && (
+        <div className="alert alert-danger py-2 px-3 small mb-0" role="alert">
+          {submitError}
+        </div>
+      )}
 
       <CheckoutStepper currentStep={step} />
 

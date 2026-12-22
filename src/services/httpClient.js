@@ -25,6 +25,51 @@ export const backendClient = axios.create({
   },
 });
 
+backendClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const skipRedirect = Boolean(error?.config?._skipAuthRedirect);
+
+    if (
+      status === 401 &&
+      !skipRedirect &&
+      typeof window !== 'undefined' &&
+      !['/login', '/register'].includes(window.location.pathname)
+    ) {
+      const requested = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      window.location.assign(`/login?returnUrl=${encodeURIComponent(requested)}`);
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+/**
+ * Normalizes an Axios error from the NOVA STORE backend into a consistent UI error object.
+ */
+export function normalizeBackendError(error) {
+  const status = error?.response?.status ?? 0;
+  const data = error?.response?.data;
+  const fieldErrors = Array.isArray(data?.errors) ? data.errors : [];
+
+  if (!error?.response) {
+    return {
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: 'Unable to reach the server. Please check your connection and try again.',
+      errors: [],
+    };
+  }
+
+  return {
+    status,
+    code: status === 401 ? 'UNAUTHORIZED' : status === 409 ? 'CONFLICT' : 'HTTP_ERROR',
+    message: data?.message || 'An unexpected error occurred.',
+    errors: fieldErrors,
+  };
+}
+
 /**
  * Converts an Axios or network error into a consistent service error object.
  */

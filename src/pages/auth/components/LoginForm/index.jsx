@@ -38,9 +38,11 @@ export default function LoginForm({ onSwitchToRegister, onAuthSuccess }) {
 
     setIsSubmitting(true);
     try {
-      const result = await signInWithEmail({ email });
+      const result = await signInWithEmail({ email, password });
       if (result.ok) {
-        onAuthSuccess(result.user, 'Signed in (Frontend Demo).');
+        onAuthSuccess(result.user, result.message || 'Signed in successfully.');
+      } else {
+        setNotice({ type: 'danger', message: result.message });
       }
     } finally {
       setIsSubmitting(false);

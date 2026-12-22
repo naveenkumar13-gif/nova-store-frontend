@@ -2,14 +2,18 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CheckIcon } from '../../../../components/Icons';
 import { formatCurrency } from '../../../../utils/money';
+import { getPaymentMethodLabel } from '../../../../services/checkoutService';
 import './OrderConfirmation.css';
 
 /**
- * Demo Order Confirmation view with animated green checkmark, local order reference, and totals.
+ * Order Confirmation view showing persisted backend order number, status, and totals.
  */
 export default function OrderConfirmation({ order }) {
   const prefersReducedMotion = useReducedMotion();
-  const currency = order.items[0]?.currency || 'INR';
+  const recipientName = order.shipping_address?.fullName || order.shipping?.fullName || 'Customer';
+  const orderNumber = order.order_number || order.orderReference;
+  const paymentLabel = getPaymentMethodLabel(order.payment_method || order.paymentMethod);
+  const totalAmount = order.total_amount ?? order.totals?.total ?? 0;
 
   return (
     <section
@@ -27,37 +31,41 @@ export default function OrderConfirmation({ order }) {
         <CheckIcon size={32} />
       </motion.div>
 
-      <span className="nova-demo-order-pill mb-2">Demo Order</span>
+      <span className="nova-demo-order-pill mb-2 text-capitalize">{order.status || 'pending'}</span>
 
       <h1 id="order-confirmed-heading" className="nova-confirm-title mb-2">
         Order Confirmed
       </h1>
 
       <p className="text-secondary small mb-4">
-        Thank you, <strong>{order.shipping.fullName}</strong>. This is a simulated demo order for
-        NOVA STORE—no real payment was charged.
+        Thank you, <strong>{recipientName}</strong>. Your NOVA STORE order has been placed.
       </p>
 
       <div className="nova-confirm-details text-start mb-4">
         <div className="nova-confirm-row">
-          <span className="text-secondary">Demo Order Reference</span>
-          <span className="fw-bold text-dark">{order.orderReference}</span>
+          <span className="text-secondary">Order Number</span>
+          <span className="fw-bold text-dark">{orderNumber}</span>
         </div>
         <div className="nova-confirm-row">
           <span className="text-secondary">Payment Method</span>
-          <span className="fw-semibold text-dark">{order.paymentMethodLabel} (Simulated)</span>
+          <span className="fw-semibold text-dark">{paymentLabel}</span>
         </div>
         <div className="nova-confirm-row">
           <span className="text-secondary">Order Total</span>
           <span className="fw-bold text-dark">
-            {formatCurrency(order.totals.total, currency)}
+            {formatCurrency(totalAmount, 'INR')}
           </span>
         </div>
       </div>
 
-      <Link to="/products" className="btn btn-nova-primary px-4 py-2 fw-semibold">
-        Continue Shopping
-      </Link>
+      <div className="d-flex flex-wrap justify-content-center gap-2">
+        <Link to="/products" className="btn btn-nova-primary px-4 py-2 fw-semibold">
+          Continue Shopping
+        </Link>
+        <Link to="/orders" className="btn btn-outline-secondary px-4 py-2 fw-semibold">
+          View Orders
+        </Link>
+      </div>
     </section>
   );
 }

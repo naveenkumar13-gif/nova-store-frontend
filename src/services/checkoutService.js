@@ -1,7 +1,4 @@
-/**
- * Checkout service boundary for NOVA STORE.
- * Currently generates a local demo order confirmation; ready for future backend API integration.
- */
+import { backendClient } from './httpClient';
 
 export const PAYMENT_METHODS = [
   {
@@ -22,29 +19,31 @@ export const PAYMENT_METHODS = [
 ];
 
 export function getPaymentMethodLabel(methodId) {
-  return PAYMENT_METHODS.find((m) => m.id === methodId)?.title || 'Demo Payment';
+  return PAYMENT_METHODS.find((m) => m.id === methodId)?.title || methodId?.toUpperCase() || 'Payment';
 }
 
-function generateDemoOrderReference() {
-  const randomDigits = Math.floor(100000 + Math.random() * 900000);
-  const suffix = Date.now().toString(36).toUpperCase().slice(-4);
-  return `NOVA-DEMO-${randomDigits}-${suffix}`;
-}
-
-/**
- * Simulates submitting a demo order and returns a local confirmation payload.
- * Never collects or persists sensitive payment credentials.
- */
-export async function submitDemoOrder({ shipping, paymentMethod, items, totals, appliedCoupon }) {
-  return {
-    orderReference: generateDemoOrderReference(),
-    isDemo: true,
-    placedAt: new Date().toISOString(),
-    shipping: { ...shipping },
-    paymentMethod,
-    paymentMethodLabel: getPaymentMethodLabel(paymentMethod),
-    items: items.map((item) => ({ ...item })),
-    totals: { ...totals },
-    appliedCoupon: appliedCoupon ? { ...appliedCoupon } : null,
+export async function createBackendOrder({ shipping, paymentMethod, appliedCoupon, notes }) {
+  const payload = {
+    payment_method: paymentMethod || 'cod',
+    shipping_address: {
+      fullName: shipping.fullName,
+      phone: shipping.phone,
+      addressLine1: shipping.street,
+      ...(shipping.apartment ? { addressLine2: shipping.apartment } : {}),
+      city: shipping.city,
+      state: shipping.state,
+      postalCode: shipping.postalCode,
+      country: shipping.country === 'IN' ? 'India' : shipping.country || 'India',
+    },
+    ...(appliedCoupon?.code ? { coupon_code: appliedCoupon.code } : {}),
+    ...(notes ? { notes } : {}),
   };
+
+  const { data } = await backendClient.post('/orders', payload);
+  return data.data.order;
+}
+
+export async function fetchOrderHistory() {
+  const { data } = await backendClient.get('/orders');
+  return data.data.orders;
 }

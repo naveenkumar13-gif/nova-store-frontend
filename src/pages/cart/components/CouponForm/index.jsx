@@ -8,14 +8,20 @@ import './CouponForm.css';
 export default function CouponForm({ appliedCoupon, onApplyCoupon, onRemoveCoupon }) {
   const [code, setCode] = useState(appliedCoupon?.code || '');
   const [feedback, setFeedback] = useState(null);
+  const [isApplying, setIsApplying] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const result = onApplyCoupon(code);
-    if (result.valid) {
-      setFeedback({ type: 'success', message: `Applied ${result.coupon.code}: ${result.coupon.label}` });
-    } else {
-      setFeedback({ type: 'error', message: result.error });
+    setIsApplying(true);
+    try {
+      const result = await onApplyCoupon(code);
+      if (result.valid) {
+        setFeedback({ type: 'success', message: `Applied ${result.coupon.code}: ${result.coupon.label}` });
+      } else {
+        setFeedback({ type: 'error', message: result.error });
+      }
+    } finally {
+      setIsApplying(false);
     }
   };
 
@@ -60,8 +66,8 @@ export default function CouponForm({ appliedCoupon, onApplyCoupon, onRemoveCoupo
             if (feedback) setFeedback(null);
           }}
         />
-        <button type="submit" className="btn nova-coupon-apply-btn">
-          Apply
+        <button type="submit" className="btn nova-coupon-apply-btn" disabled={isApplying}>
+          {isApplying ? 'Applying...' : 'Apply'}
         </button>
       </form>
 

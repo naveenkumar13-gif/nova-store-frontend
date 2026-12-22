@@ -43,9 +43,11 @@ export default function RegisterForm({ onSwitchToLogin, onAuthSuccess }) {
 
     setIsSubmitting(true);
     try {
-      const result = await registerWithEmail({ name, email });
+      const result = await registerWithEmail({ name, email, password });
       if (result.ok) {
-        onAuthSuccess(result.user, 'Account created (Frontend Demo).');
+        onAuthSuccess(result.user, result.message || 'Account created successfully.');
+      } else {
+        setNotice({ type: 'danger', message: result.message });
       }
     } finally {
       setIsSubmitting(false);

@@ -1,110 +1,81 @@
-import { backendClient } from './httpClient';
+import { backendClient, normalizeBackendError } from './httpClient';
 
 /**
- * Frontend Demo Authentication Service for NOVA STORE.
- * Note: No passwords are ever persisted to localStorage or sessionStorage.
+ * Authentication service for NOVA STORE using HTTP-only cookies.
+ * JWTs are never stored in localStorage or sessionStorage.
  */
 
-const SESSION_STORAGE_KEY = 'nova_store_demo_session_v1';
-
-function saveDemoSession(user) {
+export async function fetchCurrentUser() {
   try {
-    window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-export function getDemoSession() {
-  try {
-    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const { data } = await backendClient.get('/auth/me', {
+      _skipAuthRedirect: true,
+    });
+    return data?.data?.user ?? null;
   } catch {
     return null;
   }
 }
 
-export function signOutDemo() {
+export async function signInWithEmail({ email, password }) {
   try {
-    window.localStorage.removeItem(SESSION_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
+    const { data } = await backendClient.post(
+      '/auth/login',
+      { email, password },
+      { _skipAuthRedirect: true }
+    );
+    return {
+      ok: true,
+      user: data?.data?.user,
+      message: data?.message || 'Login successful',
+    };
+  } catch (error) {
+    const normalized = normalizeBackendError(error);
+    return {
+      ok: false,
+      message: normalized.message,
+      errors: normalized.errors,
+    };
   }
 }
 
-/**
- * Signs in a user in frontend demo mode (no backend password verification).
- */
-export async function signInWithEmail({ email }) {
-  const cleanEmail = email.trim().toLowerCase();
-  const displayName = cleanEmail.split('@')[0] || 'Customer';
-  const session = {
-    name: displayName,
-    email: cleanEmail,
-    isDemo: true,
-    signedInAt: new Date().toISOString(),
-  };
-  saveDemoSession(session);
-  return { ok: true, user: session };
+export async function registerWithEmail({ name, email, password, phone }) {
+  try {
+    const { data } = await backendClient.post(
+      '/auth/register',
+      { name, email, password, ...(phone ? { phone } : {}) },
+      { _skipAuthRedirect: true }
+    );
+    return {
+      ok: true,
+      user: data?.data?.user,
+      message: data?.message || 'Registration successful',
+    };
+  } catch (error) {
+    const normalized = normalizeBackendError(error);
+    return {
+      ok: false,
+      message: normalized.message,
+      errors: normalized.errors,
+    };
+  }
 }
 
-/**
- * Registers a user in frontend demo mode (passwords are never stored).
- */
-export async function registerWithEmail({ name, email }) {
-  const session = {
-    name: name.trim(),
-    email: email.trim().toLowerCase(),
-    isDemo: true,
-    signedInAt: new Date().toISOString(),
-  };
-  saveDemoSession(session);
-  return { ok: true, user: session };
+export async function signOut() {
+  await backendClient.post('/auth/logout', {}, { _skipAuthRedirect: true });
 }
 
-/**
- * Google OAuth is not configured in this frontend-only demo.
- */
 export async function signInWithGoogle() {
   return {
     ok: false,
     unavailable: true,
-    message: 'Google sign-in is unavailable in frontend demo mode (no OAuth provider configured).',
+    message: 'Google sign-in is not yet enabled on this server.',
   };
 }
 
-/**
- * Password recovery requires a backend email/auth provider.
- */
 export async function requestPasswordReset() {
   return {
     ok: false,
     unavailable: true,
-    message: 'Password recovery is unavailable in frontend demo mode (no email provider configured).',
+    message: 'Password recovery is not yet enabled on this server.',
   };
-}
-
-export async function loginWithBackend({ email, password }) {
-  const { data } = await backendClient.post('/auth/login', { email, password });
-  return data;
-}
-
-export async function registerWithBackend({ name, email, password, phone }) {
-  const { data } = await backendClient.post('/auth/register', {
-    name,
-    email,
-    password,
-    phone,
-  });
-  return data;
-}
-
-export async function fetchCurrentUser() {
-  const { data } = await backendClient.get('/auth/me');
-  return data.user;
-}
-
-export async function logoutFromBackend() {
-  const { data } = await backendClient.post('/auth/logout');
-  return data;
 }
