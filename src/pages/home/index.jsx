@@ -4,6 +4,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import HeroBanner from './components/HeroBanner';
 import CategorySection from './components/CategorySection';
 import FeaturedProducts from './components/FeaturedProducts';
+import PageMountMotion from '../../components/PageMountMotion';
 import './home.css';
 
 /**
@@ -55,7 +56,7 @@ export default function HomePage() {
   }, [retryToken]);
 
   return (
-    <div className="nova-home-page">
+    <PageMountMotion className="nova-home-page">
       <HeroBanner />
       <CategorySection />
       <FeaturedProducts
@@ -64,6 +65,6 @@ export default function HomePage() {
         error={error}
         onRetry={handleRetry}
       />
-    </div>
+    </PageMountMotion>
   );
 }
