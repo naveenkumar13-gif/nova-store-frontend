@@ -1,0 +1,28 @@
+.nova-google-btn-wrap {
+  position: relative;
+  width: 100%;
+  display: block;
+}
+
+.nova-google-btn-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.001;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nova-google-btn-overlay > div,
+.nova-google-btn-overlay iframe {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  transform: scaleX(1.25) scaleY(1.25);
+  transform-origin: center;
+  cursor: pointer;
+}

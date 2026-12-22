@@ -3,6 +3,7 @@ import { GoogleLogoIcon } from '../Icons';
 import Button from '../ui/Button';
 import { useToast } from '../../hooks/useToast';
 import { getGoogleClientId, signInWithGoogle } from '../../services/authService';
+import './GoogleSignInButton.css';
 
 let scriptPromise;
 let activeCallback;
@@ -65,8 +66,11 @@ export default function GoogleSignInButton({ onAuthSuccess }) {
         }
         element.current.replaceChildren();
         identity.renderButton(element.current, {
-          type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
-          width: Math.min(400, Math.max(200, Math.floor(element.current.clientWidth))),
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'continue_with',
+          width: Math.min(400, Math.max(200, Math.floor(element.current.clientWidth || 400))),
         });
         setReady(true);
       } catch {
@@ -81,14 +85,25 @@ export default function GoogleSignInButton({ onAuthSuccess }) {
   }, []);
 
   return (
-    <div>
-      <div ref={element} />
-      {!ready && (
-        <Button type="button" variant="google" fullWidth onClick={() => toast.info('Google sign-in is currently unavailable. Please try again shortly.')}>
-          <GoogleLogoIcon size={18} />
-          <span>Continue with Google</span>
-        </Button>
-      )}
+    <div className="nova-google-btn-wrap">
+      <Button
+        type="button"
+        variant="google"
+        fullWidth
+        onClick={
+          ready
+            ? undefined
+            : () => toast.info('Google sign-in is currently unavailable. Please try again shortly.')
+        }
+      >
+        <GoogleLogoIcon size={18} />
+        <span>Continue with Google</span>
+      </Button>
+      <div
+        ref={element}
+        className={ready ? 'nova-google-btn-overlay' : 'd-none'}
+        aria-hidden={!ready}
+      />
     </div>
   );
 }
