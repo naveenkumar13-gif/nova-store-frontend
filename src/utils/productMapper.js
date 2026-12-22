@@ -139,11 +139,6 @@ export function mapProduct(raw) {
     return null;
   }
 
-  const thumbnail =
-    typeof raw.thumbnail === 'string' && raw.thumbnail.trim()
-      ? raw.thumbnail.trim()
-      : FALLBACK_PRODUCT_IMAGE;
-
   const images = Array.isArray(raw.images)
     ? Array.from(
         new Set(
@@ -154,29 +149,46 @@ export function mapProduct(raw) {
       )
     : [];
 
+  const thumbnail =
+    typeof raw.thumbnail === 'string' && raw.thumbnail.trim()
+      ? raw.thumbnail.trim()
+      : images[0] || FALLBACK_PRODUCT_IMAGE;
+
   const reviews = Array.isArray(raw.reviews)
     ? raw.reviews.map((rev, idx) => {
         const reviewerName =
-          typeof rev.reviewerName === 'string' && rev.reviewerName.trim()
-            ? rev.reviewerName.trim()
-            : typeof rev.author === 'string' && rev.author.trim()
-              ? rev.author.trim()
-              : 'Anonymous';
+          typeof rev.reviewer_name === 'string' && rev.reviewer_name.trim()
+            ? rev.reviewer_name.trim()
+            : typeof rev.reviewerName === 'string' && rev.reviewerName.trim()
+              ? rev.reviewerName.trim()
+              : typeof rev.author === 'string' && rev.author.trim()
+                ? rev.author.trim()
+                : 'Anonymous';
         return {
           id: rev.id || idx + 1,
           reviewerName,
           author: reviewerName,
           rating: Number.isFinite(Number(rev.rating)) ? Number(rev.rating) : 0,
           comment: typeof rev.comment === 'string' ? rev.comment : '',
-          date: typeof rev.date === 'string' ? rev.date : '',
+          date:
+            typeof rev.created_at === 'string'
+              ? rev.created_at
+              : typeof rev.date === 'string'
+                ? rev.date
+                : '',
         };
       })
     : [];
 
-  const category = typeof raw.category === 'string' ? raw.category.trim() : 'uncategorized';
+  const category =
+    typeof raw.category === 'string'
+      ? raw.category.trim()
+      : typeof raw.category?.slug === 'string' && raw.category.slug.trim()
+        ? raw.category.slug.trim()
+        : 'uncategorized';
   const brand = typeof raw.brand === 'string' && raw.brand.trim() ? raw.brand.trim() : undefined;
   const price = toFiniteNumber(raw.price);
-  const rawOriginalPrice = toFiniteNumber(raw.originalPrice);
+  const rawOriginalPrice = toFiniteNumber(raw.originalPrice ?? raw.compare_at_price);
   const originalPrice =
     rawOriginalPrice !== null && rawOriginalPrice > 0 ? rawOriginalPrice : undefined;
   const rawDiscount = toFiniteNumber(raw.discountPercent ?? raw.discountPercentage);
@@ -192,8 +204,10 @@ export function mapProduct(raw) {
   }
 
   const stock = Number.isFinite(Number(raw.stock)) ? Math.max(0, Math.floor(Number(raw.stock))) : 0;
-  const rating = toFiniteNumber(raw.rating);
-  const reviewCount = toFiniteNumber(raw.reviewCount ?? raw.totalReviews ?? raw.reviewsCount);
+  const rating = toFiniteNumber(raw.rating ?? raw.rating_average);
+  const reviewCount = toFiniteNumber(
+    raw.reviewCount ?? raw.rating_count ?? raw.totalReviews ?? raw.reviewsCount
+  );
   const sku = typeof raw.sku === 'string' && raw.sku.trim() ? raw.sku.trim() : undefined;
   const availabilityStatus =
     typeof raw.availabilityStatus === 'string' && raw.availabilityStatus.trim()
@@ -236,9 +250,16 @@ export function mapProduct(raw) {
   const variants = normalizeVariants(raw.variants, stock);
   const specifications = buildSpecifications(raw, { category, brand, stock });
 
+  const productName =
+    typeof raw.name === 'string' && raw.name.trim()
+      ? raw.name.trim()
+      : typeof raw.title === 'string' && raw.title.trim()
+        ? raw.title.trim()
+        : 'Untitled Product';
+
   return {
     id: Number(raw.id),
-    name: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : 'Untitled Product',
+    name: productName,
     description: typeof raw.description === 'string' ? raw.description.trim() : '',
     category,
     brand,
@@ -253,9 +274,10 @@ export function mapProduct(raw) {
     price,
     ...(originalPrice !== undefined ? { originalPrice } : {}),
     ...(discountPercent !== undefined ? { discountPercent } : {}),
-    ...(typeof raw.currency === 'string' && raw.currency.trim()
-      ? { currency: raw.currency.trim().toUpperCase() }
-      : {}),
+    currency:
+      typeof raw.currency === 'string' && raw.currency.trim()
+        ? raw.currency.trim().toUpperCase()
+        : 'INR',
     rating: rating !== null ? rating : undefined,
     reviewCount: reviewCount !== null ? Math.max(0, Math.floor(reviewCount)) : reviews.length,
     stock,
