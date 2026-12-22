@@ -47,3 +47,8 @@ export async function fetchOrderHistory() {
   const { data } = await backendClient.get('/orders');
   return data.data.orders;
 }
+
+export async function fetchOrderById(orderId) {
+  const { data } = await backendClient.get(`/orders/${Number(orderId)}`);
+  return data.data.order;
+}

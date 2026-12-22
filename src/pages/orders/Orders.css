@@ -1,0 +1,47 @@
+.nova-orders-breadcrumb {
+  font-size: 0.88rem;
+  color: var(--nova-text-muted);
+}
+
+.nova-orders-breadcrumb a {
+  color: var(--nova-text-secondary);
+  text-decoration: none;
+}
+
+.nova-orders-breadcrumb a:hover {
+  color: var(--nova-blue-600);
+  text-decoration: underline;
+}
+
+.nova-orders-title {
+  font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+  font-weight: 800;
+  color: var(--nova-text-primary);
+  margin: 0;
+}
+
+.nova-order-card {
+  background-color: var(--nova-white);
+  border: 1px solid var(--nova-border);
+  border-radius: 1rem;
+  box-shadow: var(--nova-shadow-sm);
+  overflow: hidden;
+}
+
+.nova-order-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  background-color: var(--nova-blue-50);
+  color: var(--nova-blue-700);
+  border: 1px solid #d7e6ff;
+}
+
+.nova-order-details-panel {
+  background-color: #f8fafd;
+  border-top: 1px solid var(--nova-border);
+}

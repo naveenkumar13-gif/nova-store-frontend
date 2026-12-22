@@ -13,6 +13,7 @@ const CheckoutPage = lazy(() => import('../pages/checkout'));
 const LoginPage = lazy(() => import('../pages/login'));
 const RegisterPage = lazy(() => import('../pages/register'));
 const AuthPage = lazy(() => import('../pages/auth'));
+const OrdersPage = lazy(() => import('../pages/orders'));
 const NotFoundPage = lazy(() => import('../pages/not-found'));
 
 function RouteFallback() {
@@ -101,7 +102,7 @@ export default function AppRoutes() {
               path="orders"
               element={
                 <Suspense fallback={<RouteFallback />}>
-                  <AuthPage />
+                  <OrdersPage />
                 </Suspense>
               }
             />
