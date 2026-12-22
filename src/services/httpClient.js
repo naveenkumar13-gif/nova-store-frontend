@@ -1,7 +1,9 @@
 import axios from 'axios';
 
 const BACKEND_API_BASE_URL =
-  import.meta.env.VITE_BACKEND_API_URL?.trim() || 'http://localhost:5000/api';
+  import.meta.env.DEV
+    ? '/api'
+    : import.meta.env.VITE_BACKEND_API_URL?.trim() || '/api';
 
 const DEFAULT_TIMEOUT_MS = 10000;
 

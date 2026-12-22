@@ -27,6 +27,12 @@
   box-shadow: var(--nova-shadow-sm);
 }
 
+.nova-account-card .card {
+  border: 0;
+  box-shadow: none !important;
+  background-color: transparent;
+}
+
 .nova-account-avatar-lg {
   width: 3.25rem;
   height: 3.25rem;
