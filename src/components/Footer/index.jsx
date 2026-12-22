@@ -217,17 +217,9 @@ export default function Footer() {
         <div className="nova-footer-bottom">
           <span>&copy; 2026 NOVA STORE</span>
           <div className="nova-footer-legal-links">
-            <button
-              type="button"
-              className="nova-footer-link"
-              onClick={() =>
-                handleInfoAction(
-                  'Privacy Policy: NOVA STORE uses secure HTTP-only cookies only for session authentication.'
-                )
-              }
-            >
+            <Link to="/privacy" className="nova-footer-link" onClick={scrollToTop}>
               Privacy Policy
-            </button>
+            </Link>
             <button
               type="button"
               className="nova-footer-link"

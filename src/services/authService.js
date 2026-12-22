@@ -64,12 +64,19 @@ export async function signOut() {
   await backendClient.post('/auth/logout', {}, { _skipAuthRedirect: true });
 }
 
-export async function signInWithGoogle() {
-  return {
-    ok: false,
-    unavailable: true,
-    message: 'Google sign-in is not yet enabled on this server.',
-  };
+export async function getGoogleClientId() {
+  const { data } = await backendClient.get('/auth/google/config', { _skipAuthRedirect: true });
+  return data?.data?.clientId || '';
+}
+
+export async function signInWithGoogle(credential) {
+  try {
+    const { data } = await backendClient.post('/auth/google', { credential }, { _skipAuthRedirect: true });
+    return { ok: true, user: data?.data?.user, message: data?.message || 'Signed in with Google' };
+  } catch (error) {
+    const normalized = normalizeBackendError(error);
+    return { ok: false, message: normalized.message };
+  }
 }
 
 export async function requestPasswordReset() {

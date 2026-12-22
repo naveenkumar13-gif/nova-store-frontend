@@ -15,6 +15,7 @@ const RegisterPage = lazy(() => import('../pages/register'));
 const AccountPage = lazy(() => import('../pages/account'));
 const OrdersPage = lazy(() => import('../pages/orders'));
 const NotFoundPage = lazy(() => import('../pages/not-found'));
+const PrivacyPage = lazy(() => import('../pages/privacy'));
 
 function RouteFallback() {
   return (
@@ -35,6 +36,14 @@ export default function AppRoutes() {
         <Route path="/" element={<Layout />}>
           {/* Public routes */}
           <Route index element={<HomePage />} />
+          <Route
+            path="privacy"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <PrivacyPage />
+              </Suspense>
+            }
+          />
           <Route
             path="products"
             element={<ProductsPage />}

@@ -1,0 +1,13 @@
+.privacy-page {
+  max-width: 850px;
+  line-height: 1.7;
+}
+
+.privacy-page h1 {
+  margin-bottom: 1rem;
+}
+
+.privacy-page h2 {
+  font-size: 1.4rem;
+  margin-top: 2rem;
+}

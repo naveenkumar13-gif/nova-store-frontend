@@ -2,16 +2,16 @@ import { useState } from 'react';
 import {
   EyeIcon,
   EyeOffIcon,
-  GoogleLogoIcon,
   LockIcon,
   MailIcon,
   UserIcon,
 } from '../../../../components/Icons';
 import FormInput from '../../../../components/ui/FormInput';
 import Button from '../../../../components/ui/Button';
+import GoogleSignInButton from '../../../../components/GoogleSignInButton';
 import { validateRegisterForm } from '../../../../utils/validation';
 import { useToast } from '../../../../hooks/useToast';
-import { registerWithEmail, signInWithGoogle } from '../../../../services/authService';
+import { registerWithEmail } from '../../../../services/authService';
 
 /**
  * Registration form with name, email, password, confirm password, and inline validation.
@@ -53,11 +53,6 @@ export default function RegisterForm({ onSwitchToLogin, onAuthSuccess }) {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleGoogleSignIn = async () => {
-    const result = await signInWithGoogle();
-    toast.info(result.message);
   };
 
   return (
@@ -155,10 +150,7 @@ export default function RegisterForm({ onSwitchToLogin, onAuthSuccess }) {
           <span>or</span>
         </div>
 
-        <Button type="button" variant="google" fullWidth onClick={handleGoogleSignIn}>
-          <GoogleLogoIcon size={18} />
-          <span>Continue with Google</span>
-        </Button>
+        <GoogleSignInButton onAuthSuccess={onAuthSuccess} />
 
         <p className="text-center small text-secondary mb-0 mt-2">
           Already have an account?{' '}
