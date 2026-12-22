@@ -39,3 +39,49 @@
   border-color: var(--nova-blue-700);
   color: var(--nova-white);
 }
+
+.nova-coupon-hints {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.nova-coupon-hints-label {
+  font-size: 0.78rem;
+  color: var(--nova-text-muted, #64748b);
+}
+
+.nova-coupon-hints-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.nova-coupon-hint-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--nova-radius-sm);
+  border: 1px dashed rgba(37, 99, 235, 0.35);
+  background-color: rgba(37, 99, 235, 0.04);
+  color: var(--nova-text-secondary, #475569);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background-color var(--nova-transition), border-color var(--nova-transition);
+}
+
+.nova-coupon-hint-chip:hover {
+  background-color: rgba(37, 99, 235, 0.09);
+  border-color: var(--nova-blue-600);
+}
+
+.nova-coupon-hint-code {
+  font-weight: 700;
+  color: var(--nova-blue-600);
+}
+
+.nova-coupon-hint-desc {
+  color: var(--nova-text-muted, #64748b);
+}

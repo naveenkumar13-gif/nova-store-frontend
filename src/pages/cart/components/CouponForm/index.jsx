@@ -3,6 +3,11 @@ import { TagIcon } from '../../../../components/Icons';
 import { useToast } from '../../../../hooks/useToast';
 import './CouponForm.css';
 
+const SAMPLE_COUPONS = [
+  { code: 'SAVE500', hint: 'Save ₹500 on orders above ₹2,000' },
+  { code: 'NOVA10', hint: '10% off your order' },
+];
+
 /**
  * Coupon code input card with apply/remove feedback.
  */
@@ -59,7 +64,7 @@ export default function CouponForm({ appliedCoupon, onApplyCoupon, onRemoveCoupo
         <input
           type="text"
           className="form-control nova-coupon-input"
-          placeholder="Enter coupon code"
+          placeholder="Enter coupon code (e.g. SAVE500)"
           aria-label="Coupon code"
           value={code}
           onChange={(e) => {
@@ -70,6 +75,24 @@ export default function CouponForm({ appliedCoupon, onApplyCoupon, onRemoveCoupo
           {isApplying ? 'Applying...' : 'Apply'}
         </button>
       </form>
+
+      <div className="nova-coupon-hints" aria-label="Available coupon references">
+        <span className="nova-coupon-hints-label">Available codes:</span>
+        <div className="nova-coupon-hints-list">
+          {SAMPLE_COUPONS.map((item) => (
+            <button
+              key={item.code}
+              type="button"
+              className="nova-coupon-hint-chip"
+              title={item.hint}
+              onClick={() => setCode(item.code)}
+            >
+              <span className="nova-coupon-hint-code">{item.code}</span>
+              <span className="nova-coupon-hint-desc">{item.hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
