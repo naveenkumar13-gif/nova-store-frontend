@@ -38,3 +38,80 @@
   font-size: 0.78rem;
   font-weight: 600;
 }
+
+.nova-mobile-filter-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-md);
+  background-color: var(--nova-white);
+  color: var(--nova-text-primary);
+  box-shadow: var(--nova-shadow-sm);
+  text-align: left;
+  transition:
+    border-color var(--nova-transition),
+    box-shadow var(--nova-transition),
+    background-color var(--nova-transition);
+}
+
+.nova-mobile-filter-toggle:hover,
+.nova-mobile-filter-toggle.is-open {
+  border-color: var(--nova-blue-600);
+  background-color: var(--nova-blue-50);
+  box-shadow: 0 4px 12px rgba(13, 91, 255, 0.08);
+}
+
+.nova-mobile-filter-leading,
+.nova-mobile-filter-trailing {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nova-mobile-filter-leading {
+  gap: 0.75rem;
+}
+
+.nova-mobile-filter-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: var(--nova-radius-sm);
+  background-color: var(--nova-blue-100);
+  color: var(--nova-blue-700);
+}
+
+.nova-mobile-filter-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.nova-mobile-filter-title {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.nova-mobile-filter-count {
+  color: var(--nova-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.nova-mobile-filter-trailing {
+  gap: 0.375rem;
+  color: var(--nova-blue-700);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.nova-mobile-filter-chevron {
+  transition: transform var(--nova-transition);
+}
+
+.nova-mobile-filter-toggle.is-open .nova-mobile-filter-chevron {
+  transform: rotate(180deg);
+}
