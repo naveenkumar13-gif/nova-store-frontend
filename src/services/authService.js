@@ -1,3 +1,5 @@
+import { backendClient } from './httpClient';
+
 /**
  * Frontend Demo Authentication Service for NOVA STORE.
  * Note: No passwords are ever persisted to localStorage or sessionStorage.
@@ -80,4 +82,29 @@ export async function requestPasswordReset() {
     unavailable: true,
     message: 'Password recovery is unavailable in frontend demo mode (no email provider configured).',
   };
+}
+
+export async function loginWithBackend({ email, password }) {
+  const { data } = await backendClient.post('/auth/login', { email, password });
+  return data;
+}
+
+export async function registerWithBackend({ name, email, password, phone }) {
+  const { data } = await backendClient.post('/auth/register', {
+    name,
+    email,
+    password,
+    phone,
+  });
+  return data;
+}
+
+export async function fetchCurrentUser() {
+  const { data } = await backendClient.get('/auth/me');
+  return data.user;
+}
+
+export async function logoutFromBackend() {
+  const { data } = await backendClient.post('/auth/logout');
+  return data;
 }
