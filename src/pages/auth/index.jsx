@@ -78,10 +78,8 @@ export default function AuthPage({ initialTab = 'login' }) {
     setStatusMessage(message);
     await refreshCart({ silent: true });
 
-    const returnUrl = getSafeReturnUrl(location.search);
-    if (returnUrl) {
-      navigate(returnUrl, { replace: true });
-    }
+    const returnUrl = getSafeReturnUrl(location.search) || '/';
+    navigate(returnUrl, { replace: true });
   };
 
   const handleSignOut = async () => {
