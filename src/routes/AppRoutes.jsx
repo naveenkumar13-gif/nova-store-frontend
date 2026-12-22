@@ -3,16 +3,16 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Layout from '../components/Layout';
 import LoadingState from '../components/LoadingState';
 import HomePage from '../pages/home';
+import ProductsPage from '../pages/products';
 import ProtectedRoute from './ProtectedRoute';
 import PublicOnlyRoute from './PublicOnlyRoute';
 
-const ProductsPage = lazy(() => import('../pages/products'));
 const ProductDetailsPage = lazy(() => import('../pages/product-details'));
 const CartPage = lazy(() => import('../pages/cart'));
 const CheckoutPage = lazy(() => import('../pages/checkout'));
 const LoginPage = lazy(() => import('../pages/login'));
 const RegisterPage = lazy(() => import('../pages/register'));
-const AuthPage = lazy(() => import('../pages/auth'));
+const AccountPage = lazy(() => import('../pages/account'));
 const OrdersPage = lazy(() => import('../pages/orders'));
 const NotFoundPage = lazy(() => import('../pages/not-found'));
 
@@ -37,11 +37,7 @@ export default function AppRoutes() {
           <Route index element={<HomePage />} />
           <Route
             path="products"
-            element={
-              <Suspense fallback={<LoadingState count={6} columnsClass="row-cols-1 row-cols-sm-2 row-cols-md-3" label="Loading shop..." />}>
-                <ProductsPage />
-              </Suspense>
-            }
+            element={<ProductsPage />}
           />
           <Route
             path="products/:id"
@@ -94,7 +90,7 @@ export default function AppRoutes() {
               path="account"
               element={
                 <Suspense fallback={<RouteFallback />}>
-                  <AuthPage />
+                  <AccountPage />
                 </Suspense>
               }
             />

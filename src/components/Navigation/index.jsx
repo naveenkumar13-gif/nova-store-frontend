@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState, useTransition } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { CategoriesMenuIcon } from '../Icons';
 import './Navigation.css';
 
@@ -25,8 +25,18 @@ const NAV_ITEMS = [
  */
 export default function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const menuRef = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleTransitionNavigate = (event, to) => {
+    event.preventDefault();
+    setIsMenuOpen(false);
+    startTransition(() => {
+      navigate(to);
+    });
+  };
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -86,7 +96,7 @@ export default function Navigation() {
                 to="/products"
                 className="nova-categories-item fw-semibold border-bottom"
                 role="menuitem"
-                onClick={() => setIsMenuOpen(false)}
+                onClick={(e) => handleTransitionNavigate(e, '/products')}
               >
                 All Electronics
               </Link>
@@ -96,7 +106,7 @@ export default function Navigation() {
                   to={item.to}
                   className="nova-categories-item"
                   role="menuitem"
-                  onClick={() => setIsMenuOpen(false)}
+                  onClick={(e) => handleTransitionNavigate(e, item.to)}
                 >
                   {item.label}
                 </Link>
@@ -111,6 +121,7 @@ export default function Navigation() {
               <Link
                 to={item.to}
                 className={`nova-subnav-link ${activeKey === item.key ? 'is-active' : ''}`}
+                onClick={(e) => handleTransitionNavigate(e, item.to)}
               >
                 {item.label}
               </Link>
@@ -118,6 +129,9 @@ export default function Navigation() {
           ))}
         </ul>
       </div>
+      {isPending && (
+        <div className="nova-nav-loader" role="status" aria-label="Loading page..." />
+      )}
     </nav>
   );
 }

@@ -1,4 +1,5 @@
 .nova-subnav {
+  position: relative;
   border-top: 1px solid var(--nova-border);
   background-color: var(--nova-white);
 }
@@ -80,4 +81,24 @@
 .nova-categories-item:hover {
   background-color: var(--nova-blue-50);
   color: var(--nova-blue-600);
+}
+
+.nova-nav-loader {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--nova-blue-600), transparent);
+  background-size: 40% 100%;
+  animation: novaNavSlide 0.9s ease-in-out infinite;
+}
+
+@keyframes novaNavSlide {
+  0% {
+    background-position: -40% 0;
+  }
+  100% {
+    background-position: 140% 0;
+  }
 }

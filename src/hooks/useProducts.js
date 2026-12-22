@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { startTransition, useCallback, useEffect, useState } from 'react';
 import { getProducts, PRICE_MAX_LIMIT, PRICE_MIN_LIMIT } from '../services/productService';
 
 /**
@@ -29,6 +29,8 @@ export function useProducts({
     },
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [isFetching, setIsFetching] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [error, setError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
 
@@ -44,7 +46,10 @@ export function useProducts({
     let isActive = true;
 
     async function load() {
-      setIsLoading(true);
+      if (!hasLoadedOnce) {
+        setIsLoading(true);
+      }
+      setIsFetching(true);
       setError(null);
       try {
         const result = await getProducts({
@@ -60,7 +65,10 @@ export function useProducts({
           signal: controller.signal,
         });
         if (isActive) {
-          setData(result);
+          startTransition(() => {
+            setData(result);
+            setHasLoadedOnce(true);
+          });
         }
       } catch (err) {
         if (isActive && !err?.isAborted) {
@@ -69,6 +77,7 @@ export function useProducts({
       } finally {
         if (isActive) {
           setIsLoading(false);
+          setIsFetching(false);
         }
       }
     }
@@ -79,11 +88,12 @@ export function useProducts({
       isActive = false;
       controller.abort();
     };
-  }, [q, categoriesKey, brandsKey, minPrice, maxPrice, minRating, sort, page, pageSize, retryToken]);
+  }, [q, categoriesKey, brandsKey, minPrice, maxPrice, minRating, sort, page, pageSize, retryToken, hasLoadedOnce]);
 
   return {
     ...data,
     isLoading,
+    isFetching,
     error,
     retry,
   };

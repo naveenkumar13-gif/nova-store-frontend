@@ -5,6 +5,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { getPaymentMethodLabel } from '../../services/checkoutService';
 import { normalizeBackendError } from '../../services/httpClient';
 import { formatCurrency } from '../../utils/money';
+import { FALLBACK_PRODUCT_IMAGE, handleImageError } from '../../utils/productMapper';
 import { CartIcon } from '../../components/Icons';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
@@ -60,13 +61,23 @@ function OrderDetailsPanel({ orderId }) {
             {items.map((item) => (
               <div
                 key={item.id}
-                className="d-flex justify-content-between align-items-start gap-3 bg-white border rounded-3 p-2 px-3 small"
+                className="d-flex justify-content-between align-items-center gap-3 bg-white border rounded-3 p-2 px-3 small"
               >
-                <div>
-                  <div className="fw-semibold text-dark">{item.product_name}</div>
-                  <div className="text-secondary">
-                    SKU: {item.product_sku} &middot; Qty: {item.quantity} &times;{' '}
-                    {formatCurrency(item.unit_price, 'INR')}
+                <div className="d-flex align-items-center gap-3">
+                  <img
+                    src={item.product_image || FALLBACK_PRODUCT_IMAGE}
+                    alt={item.product_name}
+                    className="nova-order-thumb"
+                    loading="lazy"
+                    decoding="async"
+                    onError={handleImageError}
+                  />
+                  <div>
+                    <div className="fw-semibold text-dark">{item.product_name}</div>
+                    <div className="text-secondary">
+                      SKU: {item.product_sku} &middot; Qty: {item.quantity} &times;{' '}
+                      {formatCurrency(item.unit_price, 'INR')}
+                    </div>
                   </div>
                 </div>
                 <div className="fw-bold text-dark text-nowrap">
@@ -187,26 +198,41 @@ export default function OrdersPage() {
             return (
               <article key={order.id} className="nova-order-card">
                 <div className="p-3 p-sm-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                  <div className="d-flex flex-wrap align-items-center gap-3 gap-md-4">
-                    <div>
-                      <div className="small text-secondary">Order Number</div>
-                      <div className="fw-bold text-dark">{order.order_number}</div>
-                    </div>
+                  <div className="d-flex align-items-center gap-3">
+                    <img
+                      src={order.product_image || FALLBACK_PRODUCT_IMAGE}
+                      alt={order.item_names || order.order_number}
+                      className="nova-order-thumb"
+                      loading="lazy"
+                      decoding="async"
+                      onError={handleImageError}
+                    />
+                    <div className="d-flex flex-column gap-1">
+                      <div className="fw-bold text-dark">
+                        {order.item_names || order.order_number}
+                      </div>
+                      <div className="d-flex flex-wrap align-items-center gap-3 gap-md-4 small">
+                        <div>
+                          <span className="text-secondary">Order: </span>
+                          <span className="fw-semibold text-dark">{order.order_number}</span>
+                        </div>
 
-                    <div>
-                      <div className="small text-secondary">Order Date</div>
-                      <div className="fw-medium text-dark">{formatOrderDate(order.created_at)}</div>
-                    </div>
+                        <div>
+                          <span className="text-secondary">Date: </span>
+                          <span className="fw-medium text-dark">{formatOrderDate(order.created_at)}</span>
+                        </div>
 
-                    <div>
-                      <div className="small text-secondary">Items</div>
-                      <div className="fw-medium text-dark">{itemLabel}</div>
-                    </div>
+                        <div>
+                          <span className="text-secondary">Items: </span>
+                          <span className="fw-medium text-dark">{itemLabel}</span>
+                        </div>
 
-                    <div>
-                      <div className="small text-secondary">Payment</div>
-                      <div className="fw-medium text-dark">
-                        {getPaymentMethodLabel(order.payment_method)}
+                        <div>
+                          <span className="text-secondary">Payment: </span>
+                          <span className="fw-medium text-dark">
+                            {getPaymentMethodLabel(order.payment_method)}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>

@@ -45,3 +45,14 @@
   background-color: #f8fafd;
   border-top: 1px solid var(--nova-border);
 }
+
+.nova-order-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.55rem;
+  border: 1px solid var(--nova-border);
+  background-color: #f8fafc;
+  object-fit: contain;
+  flex-shrink: 0;
+  padding: 0.2rem;
+}
